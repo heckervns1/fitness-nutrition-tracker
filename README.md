@@ -1,6 +1,6 @@
 # Fitness & Nutrition Tracker
 
-Ứng dụng theo dõi dinh dưỡng, buổi tập và tiến độ thể hình dựa trên dữ liệu có nguồn gốc rõ ràng.
+Ứng dụng theo dõi dinh dưỡng, buổi tập và tiến độ thể hình cho iOS, Android và web, dựa trên dữ liệu có nguồn gốc rõ ràng.
 
 ## Tài liệu dự án
 
@@ -11,4 +11,4 @@
 
 ## Trạng thái
 
-Dự án đang ở giai đoạn xác định sản phẩm và kiến trúc. Phạm vi MVP được thiết kế cho web responsive/PWA trước, nhưng mô hình API và dữ liệu cho phép bổ sung ứng dụng mobile sau này. Repository dùng nhánh mặc định `main` và phát triển theo kiến trúc modular monolith.
+Dự án đang ở giai đoạn xác định sản phẩm và kiến trúc. Mobile là sản phẩm chính, dùng React Native/Expo để phát hành iOS và Android; Next.js cung cấp web và lớp HTTP/API. Repository dùng nhánh mặc định `main`, TypeScript làm ngôn ngữ chính và tổ chức theo monorepo modular monolith.

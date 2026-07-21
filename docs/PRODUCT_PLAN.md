@@ -73,7 +73,7 @@ Tạo một ứng dụng giúp người dùng trả lời được ba câu hỏi
 - Coach/client, nhóm, social feed và chat.
 - AI nhận diện món ăn từ ảnh; chỉ dùng như gợi ý cần người dùng xác nhận.
 - Meal planner tự động, danh sách mua sắm và gợi ý món Việt.
-- Offline-first đầy đủ và app iOS/Android native.
+- Offline-first đầy đủ, widget và các native integration nâng cao ngoài phạm vi Expo MVP.
 
 ## 5. Luồng người dùng chính
 
@@ -147,14 +147,29 @@ Mỗi quy tắc trong app cần lưu: `claim`, `population`, `recommendation`, `
 
 ### Giai đoạn MVP
 
-- Frontend: Next.js + TypeScript, responsive/PWA, React Hook Form, thư viện biểu đồ có khả năng truy cập tốt.
-- Backend: API trong Next.js theo modular monolith; service/repository tách khỏi UI để có thể trích thành backend riêng sau này.
-- Database: PostgreSQL + Prisma ORM; migration có version.
-- Authentication: Auth.js hoặc nhà cung cấp tương đương; Argon2id nếu tự lưu mật khẩu.
+- Ngôn ngữ chính: TypeScript ở mobile, web, API và các package chia sẻ. SQL dùng cho PostgreSQL; Python chỉ bổ sung sau nếu có tác vụ dữ liệu/AI phù hợp.
+- Mobile chính: React Native + Expo cho một codebase iOS/Android; Expo Router cho navigation và deep link.
+- Web: Next.js + React + TypeScript cho phiên bản trình duyệt, trang quản trị và lớp HTTP/API.
+- Backend: route handlers/server runtime của Next.js gọi `packages/api`; nghiệp vụ không nằm trong component hoặc route để sau này có thể tách deployment mà không viết lại domain.
+- Shared packages: contracts/validation/domain types dùng chung cho mobile và web; không chia sẻ mù quáng component UI vì hành vi native và web khác nhau.
+- Database: PostgreSQL + Prisma ORM trong `packages/database`; migration có version.
+- Authentication: provider/session strategy hỗ trợ cả secure cookie trên web và token lưu bằng secure storage trên mobile; Argon2id nếu tự lưu mật khẩu.
 - Queue/cache: chưa cần ở ngày đầu; thêm Redis/queue khi có đồng bộ nền hoặc tải thực sự.
 - File: object storage cho ảnh tiến độ; private bucket và signed URL.
-- Deploy: managed PostgreSQL + nền tảng chạy Node; dev/staging/production tách biệt.
+- Deploy: managed PostgreSQL + nền tảng chạy Node cho web/API; EAS Build/Submit cho iOS và Android; dev/staging/production tách biệt.
 - Observability: structured logs, error tracking, uptime/health check và audit events bảo mật.
+
+### Cấu trúc monorepo
+
+- `apps/mobile`: ứng dụng Expo phát hành lên App Store và Google Play.
+- `apps/web`: Next.js web, admin và HTTP/API entrypoints.
+- `packages/api`: application services, authorization và module orchestration.
+- `packages/database`: Prisma schema, migrations, repositories và seed.
+- `packages/shared`: domain types, API contracts, validation và unit conversion dùng chung.
+- `packages/config`: cấu hình TypeScript/lint dùng chung.
+- `packages/design-tokens`: màu, spacing, typography primitives; mỗi platform tự có UI component phù hợp.
+
+Chi tiết quyết định: `docs/adr/0001-mobile-first-typescript-monorepo.md`.
 
 ### Ranh giới module
 
@@ -164,6 +179,8 @@ Mỗi quy tắc trong app cần lưu: `claim`, `population`, `recommendation`, `
 - `training`: exercise catalog, template, program, session, set, progression.
 - `insights`: trend, weekly check-in, recommendation explanations.
 - `content`: nguồn khoa học, hướng dẫn và phiên bản quy tắc.
+
+Các module nghiệp vụ nằm trong `packages/api/src/modules`; mobile và web chỉ gọi public contract/use case, không import trực tiếp Prisma hoặc repository nội bộ.
 
 ## 9. Mô hình dữ liệu lõi
 

@@ -5,7 +5,7 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 ## Phase 0 — Chốt sản phẩm
 
 - [ ] Chọn tên sản phẩm và người dùng mục tiêu đầu tiên.
-- [ ] Chốt nền tảng MVP: web responsive/PWA.
+- [x] Chốt nền tảng MVP: React Native/Expo cho iOS và Android, Next.js cho web/API.
 - [ ] Viết 5–8 user personas/scenarios thực tế, gồm người mới và người đã tập.
 - [ ] Chốt phạm vi MVP và danh sách không làm.
 - [ ] Chốt ngôn ngữ/đơn vị: Việt/Anh, kg/lb, g/ml, timezone.
@@ -30,9 +30,15 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 
 ## Phase 2 — Nền tảng kỹ thuật
 
-- [ ] Khởi tạo Next.js/TypeScript với lint, format và strict mode.
-- [ ] Cấu hình PostgreSQL, Prisma và migration workflow.
-- [ ] Tạo cấu trúc module identity/profile/nutrition/training/insights/content.
+- [ ] Khởi tạo workspace/monorepo với package manager và task runner được khóa phiên bản.
+- [ ] Khởi tạo `apps/mobile` bằng React Native/Expo + Expo Router + TypeScript strict.
+- [ ] Khởi tạo `apps/web` bằng Next.js + React + TypeScript strict.
+- [ ] Tạo `packages/api`, `database`, `shared`, `config` và `design-tokens` với public exports rõ ràng.
+- [ ] Cấu hình PostgreSQL, Prisma trong `packages/database` và migration workflow.
+- [ ] Tạo module identity/profile/nutrition/training/insights/content trong `packages/api`.
+- [ ] Thiết kế API contract dùng chung; mobile/web không import Prisma types trực tiếp.
+- [ ] Cấu hình auth cho secure cookie trên web và secure token storage trên mobile.
+- [ ] Cấu hình EAS project/build profiles cho development, preview và production.
 - [ ] Tạo dev, test, staging, production tách biệt.
 - [ ] Cấu hình secret management và `.env.example` không chứa secret.
 - [ ] CI: lint, typecheck, unit, integration, build, dependency/secret scan.
@@ -40,6 +46,7 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 - [ ] Seed dữ liệu test có thể lặp lại.
 - [ ] Backup tự động và tài liệu restore/rollback.
 - [ ] ADR cho các quyết định kiến trúc quan trọng.
+- [ ] Smoke build iOS simulator, Android emulator và web.
 
 ## Phase 3 — Authentication và bảo mật tài khoản
 

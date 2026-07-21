@@ -13,6 +13,21 @@ out/
 dist/
 build/
 
+# Expo and React Native generated state
+.expo/
+web-build/
+apps/mobile/ios/
+apps/mobile/android/
+
+# Mobile signing and service credentials
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+GoogleService-Info.plist
+google-services.json
+
 # Environment variables and local secrets
 .env
 .env.*
@@ -57,3 +72,6 @@ uploads/
 
 # Vercel
 .vercel/
+
+# Expo Application Services
+.eas/

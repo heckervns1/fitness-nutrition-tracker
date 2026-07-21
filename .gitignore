@@ -1,0 +1,59 @@
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+
+# Dependencies
+node_modules/
+
+# Next.js and production builds
+.next/
+out/
+dist/
+build/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Logs and debug files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Tests and coverage
+coverage/
+playwright-report/
+test-results/
+
+# TypeScript and tooling caches
+*.tsbuildinfo
+.turbo/
+.cache/
+.eslintcache
+
+# IDE and editor state
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# Local databases and temporary files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+tmp/
+temp/
+
+# Local uploads; production files belong in object storage
+uploads/
+
+# Vercel
+.vercel/

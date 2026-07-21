@@ -11,6 +11,7 @@ node_modules/
 .next/
 out/
 dist/
+.tmp/
 build/
 
 # Expo and React Native generated state
@@ -49,7 +50,9 @@ test-results/
 *.tsbuildinfo
 .turbo/
 .cache/
+.pnpm-store/
 .eslintcache
+packages/database/src/generated/
 
 # IDE and editor state
 .idea/
@@ -69,6 +72,7 @@ temp/
 
 # Local uploads; production files belong in object storage
 uploads/
+.local/
 
 # Vercel
 .vercel/

@@ -1,0 +1,23 @@
+{
+  "name": "fittrack-vn",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22.13.0 <25"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "db:generate": "pnpm --filter @fittrack/database db:generate",
+    "db:migrate": "pnpm --filter @fittrack/database db:migrate",
+    "db:validate": "pnpm --filter @fittrack/database db:validate",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "2.10.5",
+    "typescript": "5.9.3"
+  }
+}

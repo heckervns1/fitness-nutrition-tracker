@@ -81,12 +81,10 @@ packages/api/src/modules/training/
 
 Chỉ thêm layer khi có code thật; tránh tạo file trống chỉ để giống mẫu.
 
-## Chưa thực hiện trong bước kiến trúc
+## Trạng thái triển khai 2026-07-31
 
-- Chưa scaffold Expo hoặc Next.js.
-- Chưa chọn/khóa package manager và task runner.
-- Chưa tạo Prisma schema/migration.
-- Chưa thêm CI giả khi chưa có command thật.
-- Chưa tạo `.env.example` cho đến khi có biến môi trường thực tế.
-
-Các phần này thuộc bước khởi tạo kỹ thuật tiếp theo.
+- Expo SDK 57, Next.js, pnpm/Turborepo, Prisma/PostgreSQL và CI đã được scaffold bằng code thật.
+- Mobile đang chứa phần lớn composition của MVP; `packages/shared` giữ contract và logic thuần cho nutrition.
+- API route hiện đặt trong `apps/web`; `packages/api` mới có health service, chưa đạt cấu trúc module mục tiêu ở trên.
+- User data hiện đồng bộ bằng snapshot JSON đã validate schema, nhưng vẫn là last-write-wins và chưa có conflict/version protocol.
+- Các thư mục `tests/integration`, `tests/e2e`, security runbook và OpenAPI vẫn là cấu trúc mục tiêu chưa hoàn tất.

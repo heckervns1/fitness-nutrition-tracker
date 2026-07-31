@@ -1,14 +1,50 @@
-# Fitness & Nutrition Tracker
+# FitTrack VN
 
-Ứng dụng theo dõi dinh dưỡng, buổi tập và tiến độ thể hình cho iOS, Android và web, dựa trên dữ liệu có nguồn gốc rõ ràng.
+Ứng dụng mobile-first để theo dõi dinh dưỡng, buổi tập và xu hướng cân nặng. Mobile dùng Expo/React Native; Next.js cung cấp API và trang admin; PostgreSQL/Prisma lưu tài khoản, snapshot người dùng, cache sản phẩm và đề xuất bài tập.
 
-## Tài liệu dự án
+## Trạng thái hiện tại
+
+Local MVP đã dùng được cho các luồng: đăng ký và xác minh email, đăng nhập có consent, quên/đặt lại mật khẩu bằng liên kết dùng một lần, onboarding, tính mục tiêu calories/macro, ghi bữa và quét mã vạch, sinh/đổi lịch tập, live workout, lịch sử, cân nặng, hiệu chỉnh dinh dưỡng theo trung bình tuần, gửi đề xuất bài tập, đồng bộ có conflict protection, xuất dữ liệu và xóa tài khoản.
+
+Đây **chưa phải bản production**. Các blocker phát hành được ghi thẳng trong [báo cáo audit 2026-07-31](docs/PROJECT_AUDIT_2026-07-31.md) và [checklist triển khai](docs/IMPLEMENTATION_CHECKLIST.md).
+
+## Chạy local
+
+Yêu cầu Node.js 22.13+, pnpm 11.9.0 và PostgreSQL.
+
+```bash
+pnpm install
+cp packages/database/.env.example packages/database/.env
+cp apps/web/.env.example apps/web/.env.local
+cp apps/mobile/.env.example apps/mobile/.env
+pnpm db:generate
+pnpm --filter @fittrack/database db:migrate
+pnpm dev
+```
+
+- Mobile web/Expo: `http://127.0.0.1:8081`
+- Web/API: `http://127.0.0.1:3000`
+- API health: `http://127.0.0.1:3000/api/health`
+
+Nếu kiểm tra trên MacBook, dùng mobile web ở `:8081`. Kiểm tra iOS thật cần Xcode/iOS Simulator hoặc Expo development build; web pass không thay thế native smoke test.
+
+## Kiểm tra chất lượng
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm --filter @fittrack/database db:validate
+pnpm build
+```
+
+## Tài liệu chính
 
 - [Kế hoạch sản phẩm](docs/PRODUCT_PLAN.md)
-- [Checklist triển khai](docs/IMPLEMENTATION_CHECKLIST.md)
-- [Đặc tả bộ sinh lịch tập](docs/TRAINING_PROGRAM_SPEC.md)
+- [Quyết định dựa trên bằng chứng](docs/RESEARCH_DECISIONS.md)
+- [Đặc tả lịch tập](docs/TRAINING_PROGRAM_SPEC.md)
 - [Cấu trúc repository](docs/REPOSITORY_STRUCTURE.md)
-
-## Trạng thái
-
-Dự án đang ở giai đoạn xác định sản phẩm và kiến trúc. Mobile là sản phẩm chính, dùng React Native/Expo để phát hành iOS và Android; Next.js cung cấp web và lớp HTTP/API. Repository dùng nhánh mặc định `main`, TypeScript làm ngôn ngữ chính và tổ chức theo monorepo modular monolith.
+- [Audit dự án](docs/PROJECT_AUDIT_2026-07-31.md)
+- [Privacy draft](docs/PRIVACY_POLICY_DRAFT.md)
+- [Medical/terms draft](docs/TERMS_AND_MEDICAL_DISCLAIMER_DRAFT.md)
+- [Operations runbook](docs/OPERATIONS_RUNBOOK.md)

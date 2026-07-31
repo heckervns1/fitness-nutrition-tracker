@@ -4,22 +4,22 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 
 ## Phase 0 — Chốt sản phẩm
 
-- [ ] Chọn tên sản phẩm và người dùng mục tiêu đầu tiên.
+- [x] Chọn tên làm việc `FitTrack VN` và người dùng mục tiêu đầu tiên; xem `PRODUCT_BRIEF.md`.
 - [x] Chốt nền tảng MVP: React Native/Expo cho iOS và Android, Next.js cho web/API.
-- [ ] Viết 5–8 user personas/scenarios thực tế, gồm người mới và người đã tập.
-- [ ] Chốt phạm vi MVP và danh sách không làm.
-- [ ] Chốt ngôn ngữ/đơn vị: Việt/Anh, kg/lb, g/ml, timezone.
+- [x] Viết 6 user scenarios thực tế, gồm người mới và người đã tập.
+- [x] Chốt phạm vi MVP và danh sách không làm.
+- [x] Chốt tiếng Việt trước, đơn vị mặc định kg/g/ml và quy ước timezone.
 - [ ] Xác định thị trường phát hành và yêu cầu pháp lý áp dụng.
 - [ ] Viết disclaimer, privacy policy, terms và quy trình hỗ trợ.
-- [ ] Tạo evidence register; review nguồn dinh dưỡng và tập luyện.
+- [x] Tạo evidence register prototype trong `docs/RESEARCH_DECISIONS.md`; cần expert review trước beta.
 - [ ] Kiểm tra license của Vietnamese Food Composition Table trước khi import.
-- [ ] Định nghĩa KPI và analytics events tối thiểu.
+- [x] Định nghĩa KPI và analytics events tối thiểu trong Product Brief.
 
 ## Phase 1 — UX/UI và đặc tả
 
-- [ ] Vẽ information architecture và navigation mobile-first.
+- [x] Vẽ information architecture và navigation mobile-first trong `docs/ux/INFORMATION_ARCHITECTURE.md`.
 - [ ] Wireframe onboarding, Today, Add food, Diary, Workout, History, Progress, Settings.
-- [ ] Prototype hai luồng đầu-cuối: ghi bữa và hoàn thành buổi tập.
+- [x] Prototype local hai luồng đầu-cuối: ghi bữa và hoàn thành buổi tập, có persistence trên thiết bị.
 - [ ] Test prototype với 5 người dùng phù hợp.
 - [ ] Tạo design tokens, component states, empty/loading/error states.
 - [ ] Đảm bảo keyboard navigation, contrast và screen-reader labels.
@@ -30,12 +30,12 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 
 ## Phase 2 — Nền tảng kỹ thuật
 
-- [ ] Khởi tạo workspace/monorepo với package manager và task runner được khóa phiên bản.
-- [ ] Khởi tạo `apps/mobile` bằng React Native/Expo + Expo Router + TypeScript strict.
-- [ ] Khởi tạo `apps/web` bằng Next.js + React + TypeScript strict.
-- [ ] Tạo `packages/api`, `database`, `shared`, `config` và `design-tokens` với public exports rõ ràng.
-- [ ] Cấu hình PostgreSQL, Prisma trong `packages/database` và migration workflow.
-- [ ] Tạo module identity/profile/nutrition/training/insights/content trong `packages/api`.
+- [x] Khởi tạo pnpm workspace/Turborepo và khóa phiên bản bằng `packageManager` + lockfile.
+- [x] Khởi tạo `apps/mobile` bằng React Native/Expo + Expo Router + TypeScript strict.
+- [x] Khởi tạo `apps/web` bằng Next.js + React + TypeScript strict.
+- [x] Tạo `packages/api`, `database`, `shared`, `config` và `design-tokens` với public exports rõ ràng.
+- [x] Cấu hình PostgreSQL, Prisma trong `packages/database` và migration workflow ban đầu.
+- [x] Tạo module identity/profile/nutrition/training/insights/content trong `packages/api`.
 - [ ] Thiết kế API contract dùng chung; mobile/web không import Prisma types trực tiếp.
 - [ ] Cấu hình auth cho secure cookie trên web và secure token storage trên mobile.
 - [ ] Cấu hình EAS project/build profiles cho development, preview và production.
@@ -45,21 +45,29 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 - [ ] Structured logging, error tracking, health endpoint và request ID.
 - [ ] Seed dữ liệu test có thể lặp lại.
 - [ ] Backup tự động và tài liệu restore/rollback.
-- [ ] ADR cho các quyết định kiến trúc quan trọng.
+- [x] ADR 0001 cho kiến trúc mobile-first TypeScript monorepo.
 - [ ] Smoke build iOS simulator, Android emulator và web.
 
 ## Phase 3 — Authentication và bảo mật tài khoản
 
-- [ ] Đăng ký, xác minh email, đăng nhập và đăng xuất.
-- [ ] Quên/reset mật khẩu bằng token một lần có expiry.
+MVP local đã có (2026-07-31):
+
+- [x] Đăng ký, xác minh email, đăng nhập, đăng xuất và khôi phục phiên.
+- [x] Password dùng `scrypt` memory-hard theo cấu hình OWASP; login/register/reset/verify có rate limit PostgreSQL dùng chung.
+- [x] Opaque session token chỉ lưu SHA-256 hash trong PostgreSQL; web dùng cookie HttpOnly/SameSite, native dùng Expo SecureStore.
+- [x] Ownership cho endpoint snapshot dựa trên session user; dữ liệu local cũ được migrate vào namespace tài khoản rồi đồng bộ server.
+- [ ] Trước production: CSP/CSRF/security headers toàn diện, MFA/audit admin, review email domain, threat model và security test sâu hơn; rate limit phân tán, verify/reset, test cô lập A/B và xóa/export đã có.
+
+- [x] Đăng ký, xác minh email, đăng nhập và đăng xuất.
+- [x] Quên/reset mật khẩu bằng token một lần có expiry.
 - [ ] Hash password bằng Argon2id và cấu hình rate limiting.
 - [ ] Secure session cookie, CSRF, CSP và security headers.
 - [ ] Validation schema cho mọi API input.
 - [ ] Authorization service và ownership checks nhất quán.
-- [ ] Integration test chứng minh user A không đọc/sửa/xóa dữ liệu user B.
+- [x] Integration test chứng minh user A không đọc/sửa/xóa dữ liệu user B.
 - [ ] Admin role riêng, least privilege và MFA.
 - [ ] Audit log cho login bất thường và admin actions.
-- [ ] Export dữ liệu và yêu cầu xóa tài khoản.
+- [x] Export dữ liệu và yêu cầu xóa tài khoản.
 
 ## Phase 4 — Nutrition vertical slice
 
@@ -78,6 +86,13 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 
 ## Phase 5 — Training vertical slice
 
+MVP local đã có (2026-07-31):
+
+- [x] 78/78 exercise candidates có file ảnh riêng, alt text và không dùng chung file media giữa hai tên bài.
+- [x] Live workout có log set, timer nghỉ, timer set, pace/rep, lịch sử, phần trăm hoàn thành và PR ước tính.
+- [x] Link trực tiếp chỉ giữ cho nguồn đã khớp; các bài còn lại mở tìm kiếm video bằng đúng tên bài thay vì mượn link bài khác.
+- [ ] Trước production: schema normalized cho exercise/set/media provenance, review toàn bộ media, warm-up/RIR notes và E2E tự động đầy đủ.
+
 - [ ] Schema exercise, muscles, equipment và media provenance.
 - [ ] Equipment taxonomy, preset HOME/SMALL_GYM/FULL_GYM và CUSTOM.
 - [ ] Checklist thiết bị có ảnh tự sản xuất hoặc license rõ ràng; alt text đầy đủ.
@@ -95,6 +110,12 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 - [ ] E2E: template -> session -> sets -> finish -> history/PR.
 
 ## Phase 6 — Lịch tập và cá nhân hóa
+
+MVP local đã có (2026-07-31):
+
+- [x] Full Body, Upper/Lower, PPL, hybrid; lịch tuần, duration estimate, volume nhóm cơ và ưu tiên nhóm cơ.
+- [x] Substitution hard-filter theo primary muscle, movement role và equipment; sort theo recommended/hypertrophy/difficulty/fatigue/setup.
+- [x] Bài thay tương lai được lưu theo plan slot; buổi đang tập chỉ cho đổi bài chưa log set.
 
 - [ ] Onboarding mục tiêu, trình độ, ngày tập, time budget 30/60/90, nơi tập, thiết bị và hạn chế.
 - [ ] Số buổi tự suy ra từ weekday checklist; validation không cho cấu hình mâu thuẫn.
@@ -115,14 +136,21 @@ Checklist này là backlog cấp dự án. Mỗi hạng mục chỉ được đ�
 
 ## Phase 7 — Progress và insights
 
+MVP local đã có (2026-07-31):
+
+- [x] Trung bình tuần tính từ trung bình từng ngày, nên một ngày cân nhiều lần không làm lệch trọng số.
+- [x] Hiệu chỉnh calories tự động chỉ chạy với hai tuần liền đã kết thúc, mỗi tuần ≥4 ngày cân, tuần mới nhất ≥5 ngày ghi ăn và adherence ±15%.
+- [x] Mỗi tuần chỉ đổi một lần 100–150 kcal, tổng ±300 kcal; giữ nguyên nếu biến động >3%/tuần hoặc chạm sàn/trần theo mục tiêu.
+- [x] UI hiển thị trạng thái, dải tốc độ, before/after/reason, lịch sử gần nhất và cho bật/tắt hiệu chỉnh.
+
 - [ ] Log cân nặng, số đo và timezone chính xác.
 - [ ] Trend 7 ngày và biểu đồ có range hợp lý.
-- [ ] Check-in tuần: adherence, sleep, fatigue, soreness/pain.
-- [ ] Adaptive TDEE chỉ chạy khi đủ dữ liệu hợp lệ.
-- [ ] Guardrail cho dữ liệu thiếu, outlier và thay đổi quá nhanh.
-- [ ] Mọi thay đổi target hiển thị before/after/reason và cần confirm.
+- [x] Check-in tuần: adherence, sleep, fatigue, soreness/pain; một snapshot/tuần, có safety hold và không tự sửa lịch.
+- [x] Adaptive nutrition chỉ chạy khi đủ dữ liệu hợp lệ; chưa tuyên bố đây là phép ước tính TDEE lâm sàng.
+- [x] Guardrail cho dữ liệu thiếu, adherence, outlier và thay đổi quá nhanh.
+- [x] Mọi thay đổi target hiển thị before/after/reason và có nút tắt để quay về baseline.
 - [ ] Insights không dùng ngôn ngữ chẩn đoán hoặc gây shame.
-- [ ] Có nút giữ kế hoạch cũ và tắt đề xuất.
+- [x] Có nút tắt hiệu chỉnh tự động; lịch sử quyết định vẫn được giữ.
 
 ## Phase 8 — Quality, security và beta
 

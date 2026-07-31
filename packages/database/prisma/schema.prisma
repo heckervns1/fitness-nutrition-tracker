@@ -10,11 +10,42 @@ datasource db {
 model User {
   id                       String            @id @default(uuid()) @db.Uuid
   email                    String            @unique @db.VarChar(320)
+  passwordHash             String            @map("password_hash") @db.VarChar(255)
+  emailVerifiedAt          DateTime?         @map("email_verified_at") @db.Timestamptz(3)
   createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   profile                  UserProfile?
+  sessions                 AuthSession[]
+  dataSnapshot             UserDataSnapshot?
 
   @@map("users")
+}
+
+model AuthSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.Char(64)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  lastUsedAt DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+  userAgent  String?   @map("user_agent") @db.VarChar(512)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("auth_sessions")
+}
+
+model UserDataSnapshot {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @map("user_id") @db.Uuid
+  onboardingProfile Json?    @map("onboarding_profile")
+  fitnessData       Json?    @map("fitness_data")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_data_snapshots")
 }
 
 model UserProfile {

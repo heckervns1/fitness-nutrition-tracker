@@ -20,6 +20,11 @@ enum ExerciseRequestStatus {
   REJECTED
 }
 
+enum ConsentType {
+  PRIVACY_NOTICE
+  HEALTH_DISCLAIMER
+}
+
 model User {
   id                       String            @id @default(uuid()) @db.Uuid
   email                    String            @unique @db.VarChar(320)
@@ -33,8 +38,22 @@ model User {
   dataSnapshot             UserDataSnapshot?
   exerciseRequests         ExerciseRequest[] @relation("ExerciseRequestSubmitter")
   reviewedExerciseRequests ExerciseRequest[] @relation("ExerciseRequestReviewer")
+  consents                 UserConsent[]
 
   @@map("users")
+}
+
+model UserConsent {
+  id         String      @id @default(uuid()) @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  type       ConsentType
+  version    String      @db.VarChar(32)
+  acceptedAt DateTime    @default(now()) @map("accepted_at") @db.Timestamptz(3)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, version])
+  @@index([userId, acceptedAt])
+  @@map("user_consents")
 }
 
 model ExerciseRequest {
@@ -82,6 +101,8 @@ model UserDataSnapshot {
   userId            String   @unique @map("user_id") @db.Uuid
   onboardingProfile Json?    @map("onboarding_profile")
   fitnessData       Json?    @map("fitness_data")
+  onboardingRevision Int     @default(0) @map("onboarding_revision")
+  fitnessRevision    Int     @default(0) @map("fitness_revision")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)

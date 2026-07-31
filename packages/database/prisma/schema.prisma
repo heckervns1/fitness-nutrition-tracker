@@ -7,18 +7,59 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ExerciseRequestStatus {
+  PENDING
+  REVIEWING
+  NEEDS_INFO
+  APPROVED
+  REJECTED
+}
+
 model User {
   id                       String            @id @default(uuid()) @db.Uuid
   email                    String            @unique @db.VarChar(320)
   passwordHash             String            @map("password_hash") @db.VarChar(255)
+  role                     UserRole          @default(USER)
   emailVerifiedAt          DateTime?         @map("email_verified_at") @db.Timestamptz(3)
   createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   profile                  UserProfile?
   sessions                 AuthSession[]
   dataSnapshot             UserDataSnapshot?
+  exerciseRequests         ExerciseRequest[] @relation("ExerciseRequestSubmitter")
+  reviewedExerciseRequests ExerciseRequest[] @relation("ExerciseRequestReviewer")
 
   @@map("users")
+}
+
+model ExerciseRequest {
+  id              String                @id @default(uuid()) @db.Uuid
+  userId          String                @map("user_id") @db.Uuid
+  exerciseName    String                @map("exercise_name") @db.VarChar(120)
+  machineName     String?               @map("machine_name") @db.VarChar(120)
+  videoUrl        String?               @map("video_url") @db.VarChar(2048)
+  notes           String?               @db.VarChar(2000)
+  photoStorageKey String?               @map("photo_storage_key") @db.VarChar(255)
+  photoMimeType   String?               @map("photo_mime_type") @db.VarChar(50)
+  photoWidth      Int?                  @map("photo_width")
+  photoHeight     Int?                  @map("photo_height")
+  status          ExerciseRequestStatus @default(PENDING)
+  adminNotes      String?               @map("admin_notes") @db.VarChar(2000)
+  reviewedById    String?               @map("reviewed_by_id") @db.Uuid
+  submittedAt     DateTime              @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  updatedAt       DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reviewedAt      DateTime?             @map("reviewed_at") @db.Timestamptz(3)
+  submitter       User                  @relation("ExerciseRequestSubmitter", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer        User?                 @relation("ExerciseRequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, submittedAt])
+  @@index([userId, submittedAt])
+  @@map("exercise_requests")
 }
 
 model AuthSession {

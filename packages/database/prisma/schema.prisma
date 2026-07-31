@@ -100,3 +100,14 @@ model UserProfile {
 
   @@map("user_profiles")
 }
+
+model BarcodeProductCache {
+  barcode   String   @id @db.VarChar(32)
+  payload   Json
+  source    String   @db.VarChar(64)
+  fetchedAt DateTime @map("fetched_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("barcode_product_cache")
+}

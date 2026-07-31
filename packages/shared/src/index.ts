@@ -6,3 +6,5 @@ export * from './contracts/barcode-product';
 export * from './domain/product-defaults';
 export * from './domain/onboarding';
 export * from './domain/recommendations';
+export * from './domain/adaptive-nutrition';
+export * from './domain/weekly-checkin';

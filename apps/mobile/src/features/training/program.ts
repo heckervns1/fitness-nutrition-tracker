@@ -179,20 +179,43 @@ function evidenceBasedRest(seconds: number) {
   return Math.max(45, seconds); // core va bai nhe
 }
 
+// Vai tro lap lai trong 1 buoi (vd Lower co 2 slot knee_dominant) ma thiet bi chi cho 1 bai
+// thi chuyen sang vai tro gan nhat thay vi lap lai dung 1 bai trong cung buoi.
+const fallbackRoles: Partial<Record<ExerciseRole, ExerciseRole[]>> = {
+  knee_dominant: ['glute_direct', 'knee_extension'],
+  hip_hinge: ['glute_direct', 'knee_flexion'],
+  triceps: ['chest_isolation', 'lateral_delt'],
+  biceps: ['rear_delt'],
+};
+
 function buildSession(profile: OnboardingProfile, focus: SessionFocus, variant: number) {
   const available = new Set(profile.equipmentIds);
   const count = profile.sessionDurationMinutes === 30 ? 4 : profile.sessionDurationMinutes === 60 ? 6 : 7;
   const roleOccurrences = new Map<ExerciseRole, number>();
-  return rolesForSession(focus, variant).slice(0, count).map((role) => {
-    const compatible = exerciseLibrary[role].filter((candidate) => canUse(candidate, available));
+  const usedNames = new Set<string>();
+  const exercises: ExercisePlan[] = [];
+  for (const role of rolesForSession(focus, variant).slice(0, count)) {
     const occurrence = roleOccurrences.get(role) ?? 0;
     roleOccurrences.set(role, occurrence + 1);
-    const candidate = compatible[(variant + occurrence) % compatible.length] ?? exerciseLibrary[role].at(-1)!;
+    // Giu dung lua chon cu (xoay theo variant) neu chua trung; trung thi lay bai ke tiep chua dung.
+    const pick = (candidateRole: ExerciseRole, offset: number) => {
+      const compatible = exerciseLibrary[candidateRole].filter((candidate) => canUse(candidate, available));
+      for (let step = 0; step < compatible.length; step += 1) {
+        const candidate = compatible[(variant + offset + step) % compatible.length];
+        if (candidate && !usedNames.has(candidate.name)) return candidate;
+      }
+      return undefined;
+    };
+    const candidate = pick(role, occurrence)
+      ?? (fallbackRoles[role] ?? []).map((fallback) => pick(fallback, 0)).find((item) => item && validForFocus(item, focus));
+    if (!candidate) continue;
+    usedNames.add(candidate.name);
     const targetSets = profile.goal === 'maintenance' ? Math.min(candidate.targetSets, 2) : candidate.targetSets;
     const exercise: ExercisePlan = { name: candidate.name, targetSets, repRange: candidate.repRange, restSeconds: evidenceBasedRest(candidate.restSeconds), primaryMuscles: [...candidate.primaryMuscles] };
     if (!validForFocus(exercise, focus)) throw new Error(`Invalid ${focus} exercise: ${exercise.name}`);
-    return exercise;
-  });
+    exercises.push(exercise);
+  }
+  return exercises;
 }
 
 const muscleLabels: Record<MuscleGroup, string> = {
@@ -200,6 +223,7 @@ const muscleLabels: Record<MuscleGroup, string> = {
   quads: 'Đùi trước', hamstrings: 'Đùi sau', glutes: 'Mông', calves: 'Bắp chân', core: 'Core',
 };
 const muscleOrder = Object.keys(muscleLabels) as MuscleGroup[];
+export function muscleLabel(muscle: string) { return muscleLabels[muscle as MuscleGroup] ?? muscle; }
 const majorMuscles = new Set<MuscleGroup>(['chest', 'back', 'shoulders', 'quads', 'hamstrings', 'glutes']);
 const armMuscles = new Set<MuscleGroup>(['biceps', 'triceps']);
 

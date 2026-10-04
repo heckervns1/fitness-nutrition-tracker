@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  appendTombstones,
   DEFAULT_ADAPTIVE_NUTRITION_STATE,
+  mergeFitnessSnapshots,
+  overrideTombstone,
   evaluateAdaptiveNutrition,
   evaluateWeeklyCheckin,
   getLatestReliableWeightKg,
@@ -10,15 +13,16 @@ import {
   type AdaptiveNutritionState,
   type NutritionRecommendation,
 } from '@fittrack/shared';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, type ReactNode, type SetStateAction, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { ApiError, apiRequest } from '@/features/auth/api-client';
 import { useAuth } from '@/features/auth/auth-context';
 import { useOnboarding } from '@/features/onboarding/onboarding-context';
+import { type SyncStatus, useSnapshotSync } from '@/features/sync/use-snapshot-sync';
 import { substituteUnstartedExercise } from '@/features/training/session-substitution';
 
 const LEGACY_DATA_STORAGE_KEY = 'fittrack:local-data:v2';
 const dataStorageKey = (userId: string) => `fittrack:user:${userId}:fitness-data:v3`;
+const syncMetaKey = (userId: string) => `fittrack:user:${userId}:fitness-sync-meta:v1`;
 
 export type Meal = { id: string; name: string; builtIn: boolean; createdAt: string };
 export type FoodEntry = {
@@ -56,6 +60,7 @@ type PersistedData = {
   workoutExerciseOverrides: Record<string, ExercisePlan>;
   adaptiveNutrition: AdaptiveNutritionState;
   weeklyCheckins: WeeklyCheckin[];
+  deletedIds: string[];
 };
 type NewFoodEntry = Omit<FoodEntry, 'id' | 'loggedAt'>;
 type FitnessDataContextValue = PersistedData & {
@@ -68,14 +73,16 @@ type FitnessDataContextValue = PersistedData & {
   clearWorkoutExerciseOverride: (key: string) => void;
   substituteExercise: (exerciseId: string, replacement: ExercisePlan) => void;
   addExerciseSet: (exerciseId: string, loadKg: number, reps: number, durationSeconds: number) => void;
+  removeLastExerciseSet: (exerciseId: string) => void;
   finishWorkout: () => void;
+  discardWorkout: () => void;
   addWeightEntry: (weightKg: number) => void;
   addInitialWeight: (weightKg: number) => void;
   nutritionRecommendation: NutritionRecommendation | null;
   adaptiveNutritionEvaluation: AdaptiveNutritionEvaluation | null;
   setAdaptiveNutritionEnabled: (enabled: boolean) => void;
   saveWeeklyCheckin: (checkin: NewWeeklyCheckin) => WeeklyCheckin;
-  syncStatus: 'loading' | 'synced' | 'syncing' | 'offline' | 'conflict';
+  syncStatus: SyncStatus;
   lastSyncedAt: string | null;
 };
 
@@ -89,7 +96,14 @@ const initialData: PersistedData = {
   foodEntries: [], workoutSessions: [], weightEntries: [], workoutExerciseOverrides: {},
   adaptiveNutrition: DEFAULT_ADAPTIVE_NUTRITION_STATE,
   weeklyCheckins: [],
+  deletedIds: [],
 };
+
+function isEmptyData(value: PersistedData) {
+  return value.foodEntries.length === 0 && value.workoutSessions.length === 0 && value.weightEntries.length === 0
+    && value.weeklyCheckins.length === 0 && Object.keys(value.workoutExerciseOverrides).length === 0
+    && value.meals.every((meal) => meal.builtIn) && value.adaptiveNutrition.history.length === 0;
+}
 
 function normalizePersistedData(value: unknown): PersistedData {
   if (!value || typeof value !== 'object') return initialData;
@@ -117,6 +131,7 @@ function normalizePersistedData(value: unknown): PersistedData {
         }
       : DEFAULT_ADAPTIVE_NUTRITION_STATE,
     weeklyCheckins: Array.isArray(parsed.weeklyCheckins) ? parsed.weeklyCheckins.slice(-104) : [],
+    deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds.filter((id): id is string => typeof id === 'string').slice(-2_000) : [],
   };
 }
 const FitnessDataContext = createContext<FitnessDataContextValue | null>(null);
@@ -132,17 +147,8 @@ function migratedRestSeconds(exercise: ExercisePlan) {
 export function FitnessDataProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { completedProfile } = useOnboarding();
-  const [data, setData] = useState<PersistedData>(initialData);
+  const [data, setRawData] = useState<PersistedData>(initialData);
   const [isHydrated, setIsHydrated] = useState(false);
-  const [cloudReady, setCloudReady] = useState(false);
-  const dataRef = useRef(data);
-  const revisionRef = useRef(0);
-  const [syncStatus, setSyncStatus] = useState<FitnessDataContextValue['syncStatus']>('loading');
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
-
-  useEffect(() => {
-    dataRef.current = data;
-  }, [data]);
 
   useEffect(() => {
     let active = true;
@@ -151,56 +157,41 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
     Promise.all([AsyncStorage.getItem(accountKey), AsyncStorage.getItem(LEGACY_DATA_STORAGE_KEY)])
       .then(async ([accountData, legacyData]) => {
         const stored = accountData ?? legacyData;
-        if (stored && active) setData(normalizePersistedData(JSON.parse(stored) as unknown));
+        if (stored && active) setRawData(normalizePersistedData(JSON.parse(stored) as unknown));
         if (!accountData && legacyData) {
           await AsyncStorage.setItem(accountKey, legacyData);
           await AsyncStorage.removeItem(LEGACY_DATA_STORAGE_KEY);
         }
       })
-      .catch(() => AsyncStorage.removeItem(accountKey))
+      // K xoa du lieu khi doc loi: thu lai o lan mo sau tot hon la mat het nhat ky.
+      .catch(() => undefined)
       .finally(() => { if (active) setIsHydrated(true); });
     return () => { active = false; };
   }, [user]);
 
   useEffect(() => {
     if (!user || !isHydrated) return;
-    let active = true;
-    void apiRequest<{ fitnessData: unknown | null; fitnessRevision: number; updatedAt: string | null }>('/api/user-data')
-      .then(async (snapshot) => {
-        if (!active) return;
-        revisionRef.current = snapshot.fitnessRevision;
-        setLastSyncedAt(snapshot.updatedAt);
-        if (snapshot.fitnessData) {
-          const remote = normalizePersistedData(snapshot.fitnessData);
-          setData(remote);
-          await AsyncStorage.setItem(dataStorageKey(user.id), JSON.stringify(remote));
-        } else {
-          const saved = await apiRequest<{ fitnessRevision: number; updatedAt: string }>('/api/user-data', { method: 'PUT', body: JSON.stringify({ fitnessData: dataRef.current, baseFitnessRevision: revisionRef.current }) });
-          revisionRef.current = saved.fitnessRevision;
-          setLastSyncedAt(saved.updatedAt);
-        }
-        setSyncStatus('synced');
-      })
-      .catch((error) => setSyncStatus(error instanceof ApiError && error.status === 409 ? 'conflict' : 'offline'))
-      .finally(() => { if (active) setCloudReady(true); });
-    return () => { active = false; };
-  }, [isHydrated, user]);
-
-  useEffect(() => {
-    if (!user || !isHydrated) return;
     void AsyncStorage.setItem(dataStorageKey(user.id), JSON.stringify(data));
   }, [data, isHydrated, user]);
 
-  useEffect(() => {
-    if (!user || !cloudReady) return;
-    const timeout = setTimeout(() => {
-      setSyncStatus('syncing');
-      void apiRequest<{ fitnessRevision: number; updatedAt: string }>('/api/user-data', { method: 'PUT', body: JSON.stringify({ fitnessData: data, baseFitnessRevision: revisionRef.current }) })
-        .then((saved) => { revisionRef.current = saved.fitnessRevision; setLastSyncedAt(saved.updatedAt); setSyncStatus('synced'); })
-        .catch((error) => setSyncStatus(error instanceof ApiError && error.status === 409 ? 'conflict' : 'offline'));
-    }, 800);
-    return () => clearTimeout(timeout);
-  }, [cloudReady, data, user]);
+  const sync = useSnapshotSync<PersistedData>({
+    userId: user?.id ?? null,
+    enabled: isHydrated,
+    field: 'fitnessData',
+    metaKey: user ? syncMetaKey(user.id) : null,
+    value: data,
+    isEmpty: isEmptyData,
+    normalizeRemote: normalizePersistedData,
+    merge: (local, remote) => mergeFitnessSnapshots(local, remote),
+    applyRemote: setRawData,
+  });
+  const { markDirty } = sync;
+  // Moi thay doi do nguoi dung tao ra di qua day de duoc danh dau can dong bo.
+  const setData = useCallback((update: SetStateAction<PersistedData>) => {
+    setRawData(update);
+    markDirty();
+  }, [markDirty]);
+
   useEffect(() => {
     if (!isHydrated || !completedProfile) return;
     const completedAt = new Date(completedProfile.completedAt).getTime();
@@ -217,7 +208,7 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
         ],
       })), 0);
     return () => clearTimeout(migration);
-  }, [completedProfile, data.weightEntries, isHydrated]);
+  }, [completedProfile, data.weightEntries, isHydrated, setData]);
 
   const latestReliableWeightKg = useMemo(
     () => getLatestReliableWeightKg(data.weightEntries),
@@ -257,10 +248,10 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
       ? current
       : { ...current, adaptiveNutrition: adaptiveNutritionEvaluation.nextState }), 0);
     return () => clearTimeout(update);
-  }, [adaptiveNutritionEvaluation]);
+  }, [adaptiveNutritionEvaluation, setData]);
 
   const value = useMemo<FitnessDataContextValue>(() => ({
-    ...data, isHydrated, nutritionRecommendation, adaptiveNutritionEvaluation, syncStatus, lastSyncedAt,
+    ...data, isHydrated, nutritionRecommendation, adaptiveNutritionEvaluation, syncStatus: sync.status, lastSyncedAt: sync.lastSyncedAt,
     addMeal: (name) => {
       const clean = name.trim(); if (!clean) return null;
       const id = createId('meal');
@@ -268,7 +259,7 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
       return id;
     },
     addFoodEntry: (entry) => setData((current) => ({ ...current, foodEntries: [...current.foodEntries, { ...entry, id: createId('food'), loggedAt: new Date().toISOString() }] })),
-    removeFoodEntry: (id) => setData((current) => ({ ...current, foodEntries: current.foodEntries.filter((entry) => entry.id !== id) })),
+    removeFoodEntry: (id) => setData((current) => ({ ...current, foodEntries: current.foodEntries.filter((entry) => entry.id !== id), deletedIds: appendTombstones(current.deletedIds, [id]) })),
     startWorkout: (exercises, plannedMinutes, workoutName, scheduledWeekday) => setData((current) => {
       if (current.workoutSessions.some((session) => !session.completedAt)) return current;
       return { ...current, workoutSessions: [{ id: createId('workout'), startedAt: new Date().toISOString(), completedAt: null, plannedMinutes, workoutName, scheduledWeekday, exercises: exercises.map((exercise) => ({ ...exercise, id: createId('exercise'), sets: [] })) }, ...current.workoutSessions] };
@@ -280,7 +271,7 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
     clearWorkoutExerciseOverride: (key) => setData((current) => {
       const workoutExerciseOverrides = { ...current.workoutExerciseOverrides };
       delete workoutExerciseOverrides[key];
-      return { ...current, workoutExerciseOverrides };
+      return { ...current, workoutExerciseOverrides, deletedIds: appendTombstones(current.deletedIds, [overrideTombstone(key)]) };
     }),
     substituteExercise: (exerciseId, replacement) => setData((current) => ({
       ...current,
@@ -301,6 +292,18 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
       const estimatedOneRepMax = loadKg * (1 + reps / 30);
       const isPersonalRecord = previousBest > 0 && estimatedOneRepMax > previousBest + 0.01;
       return { ...current, workoutSessions: current.workoutSessions.map((session) => session.completedAt ? session : { ...session, exercises: session.exercises.map((item) => item.id !== exerciseId ? item : { ...item, sets: [...item.sets, { id: createId('set'), loadKg, reps, durationSeconds, secondsPerRep: durationSeconds / reps, completedAt: new Date().toISOString(), isPersonalRecord }] }) }) };
+    }),
+    removeLastExerciseSet: (exerciseId) => setData((current) => ({
+      ...current,
+      workoutSessions: current.workoutSessions.map((session) => session.completedAt ? session : {
+        ...session,
+        exercises: session.exercises.map((item) => item.id !== exerciseId ? item : { ...item, sets: item.sets.slice(0, -1) }),
+      }),
+    })),
+    discardWorkout: () => setData((current) => {
+      const active = current.workoutSessions.find((session) => !session.completedAt);
+      if (!active) return current;
+      return { ...current, workoutSessions: current.workoutSessions.filter((session) => session.id !== active.id), deletedIds: appendTombstones(current.deletedIds, [active.id]) };
     }),
     finishWorkout: () => setData((current) => {
       const active = current.workoutSessions.find((session) => !session.completedAt);
@@ -337,7 +340,7 @@ export function FitnessDataProvider({ children }: { children: ReactNode }) {
       }));
       return saved;
     },
-  }), [adaptiveNutritionEvaluation, data, isHydrated, lastSyncedAt, nutritionRecommendation, syncStatus]);
+  }), [adaptiveNutritionEvaluation, data, isHydrated, nutritionRecommendation, setData, sync.lastSyncedAt, sync.status]);
 
   return <FitnessDataContext.Provider value={value}>{children}</FitnessDataContext.Provider>;
 }

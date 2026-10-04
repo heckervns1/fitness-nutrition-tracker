@@ -13,14 +13,28 @@ import type {
   TrainingMuscleGroup,
   Weekday,
 } from '@fittrack/shared';
+import { onboardingProfileSchema, pickNewerProfile } from '@fittrack/shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { ApiError, apiRequest } from '@/features/auth/api-client';
 import { useAuth } from '@/features/auth/auth-context';
+import { type SyncStatus, useSnapshotSync } from '@/features/sync/use-snapshot-sync';
 
 const LEGACY_PROFILE_STORAGE_KEY = 'fittrack:onboarding-profile:v2';
 const profileStorageKey = (userId: string) => `fittrack:user:${userId}:onboarding-profile:v3`;
+const syncMetaKey = (userId: string) => `fittrack:user:${userId}:onboarding-sync-meta:v1`;
+
+function normalizeProfile(raw: unknown): OnboardingProfile | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const parsed = raw as Partial<OnboardingProfile>;
+  return {
+    ...parsed,
+    focusMuscleGroups: parsed.focusMuscleGroups ?? [],
+    focusVolumeStrategy: parsed.focusVolumeStrategy ?? 'redistribute',
+  } as OnboardingProfile;
+}
+
+export const PROFILE_LIMITS = { minAge: 18, maxAge: 80, minHeightCm: 130, maxHeightCm: 230, minWeightKg: 30, maxWeightKg: 300 } as const;
 
 export type ProgramOption = {
   id: string;
@@ -67,8 +81,10 @@ type OnboardingContextValue = {
   updateDraft: (patch: Partial<OnboardingDraft>) => void;
   completeOnboarding: () => boolean;
   updateTrainingPreferences: (patch: Pick<OnboardingProfile, 'focusMuscleGroups' | 'focusVolumeStrategy'>) => void;
-  resetOnboarding: () => void;
-  syncStatus: 'loading' | 'synced' | 'syncing' | 'offline' | 'conflict';
+  isEditing: boolean;
+  startEditing: () => void;
+  cancelEditing: () => void;
+  syncStatus: SyncStatus;
   lastSyncedAt: string | null;
 };
 
@@ -161,17 +177,9 @@ export function getProgramOptions(dayCount: number): ProgramOption[] {
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [draft, setDraft] = useState<OnboardingDraft>(initialDraft);
-  const [completedProfile, setCompletedProfile] = useState<OnboardingProfile | null>(null);
+  const [completedProfile, setRawProfile] = useState<OnboardingProfile | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
-  const [cloudReady, setCloudReady] = useState(false);
-  const completedProfileRef = useRef<OnboardingProfile | null>(null);
-  const revisionRef = useRef(0);
-  const [syncStatus, setSyncStatus] = useState<OnboardingContextValue['syncStatus']>('loading');
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
-
-  useEffect(() => {
-    completedProfileRef.current = completedProfile;
-  }, [completedProfile]);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -180,48 +188,16 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     Promise.all([AsyncStorage.getItem(accountKey), AsyncStorage.getItem(LEGACY_PROFILE_STORAGE_KEY)])
       .then(async ([accountProfile, legacyProfile]) => {
         const storedProfile = accountProfile ?? legacyProfile;
-        if (storedProfile) {
-          const parsed = JSON.parse(storedProfile) as Partial<OnboardingProfile>;
-          if (active) setCompletedProfile({
-            ...parsed,
-            focusMuscleGroups: parsed.focusMuscleGroups ?? [],
-            focusVolumeStrategy: parsed.focusVolumeStrategy ?? 'redistribute',
-          } as OnboardingProfile);
-        }
+        if (storedProfile && active) setRawProfile(normalizeProfile(JSON.parse(storedProfile) as unknown));
         if (!accountProfile && legacyProfile) {
           await AsyncStorage.setItem(accountKey, legacyProfile);
           await AsyncStorage.removeItem(LEGACY_PROFILE_STORAGE_KEY);
         }
       })
-      .catch(() => AsyncStorage.removeItem(accountKey))
+      .catch(() => undefined)
       .finally(() => { if (active) setIsHydrated(true); });
     return () => { active = false; };
   }, [user]);
-
-  useEffect(() => {
-    if (!user || !isHydrated) return;
-    let active = true;
-    void apiRequest<{ onboardingProfile: unknown | null; onboardingRevision: number; updatedAt: string | null }>('/api/user-data')
-      .then(async (snapshot) => {
-        if (!active) return;
-        revisionRef.current = snapshot.onboardingRevision;
-        setLastSyncedAt(snapshot.updatedAt);
-        if (snapshot.onboardingProfile) {
-          const remote = snapshot.onboardingProfile as Partial<OnboardingProfile>;
-          const normalized = { ...remote, focusMuscleGroups: remote.focusMuscleGroups ?? [], focusVolumeStrategy: remote.focusVolumeStrategy ?? 'redistribute' } as OnboardingProfile;
-          setCompletedProfile(normalized);
-          await AsyncStorage.setItem(profileStorageKey(user.id), JSON.stringify(normalized));
-        } else if (completedProfileRef.current) {
-          const saved = await apiRequest<{ onboardingRevision: number; updatedAt: string }>('/api/user-data', { method: 'PUT', body: JSON.stringify({ onboardingProfile: completedProfileRef.current, baseOnboardingRevision: revisionRef.current }) });
-          revisionRef.current = saved.onboardingRevision;
-          setLastSyncedAt(saved.updatedAt);
-        }
-        setSyncStatus('synced');
-      })
-      .catch((error) => setSyncStatus(error instanceof ApiError && error.status === 409 ? 'conflict' : 'offline'))
-      .finally(() => { if (active) setCloudReady(true); });
-    return () => { active = false; };
-  }, [isHydrated, user]);
 
   useEffect(() => {
     if (!user || !isHydrated) return;
@@ -230,16 +206,22 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     else void AsyncStorage.removeItem(key);
   }, [completedProfile, isHydrated, user]);
 
-  useEffect(() => {
-    if (!user || !cloudReady) return;
-    const timeout = setTimeout(() => {
-      setSyncStatus('syncing');
-      void apiRequest<{ onboardingRevision: number; updatedAt: string }>('/api/user-data', { method: 'PUT', body: JSON.stringify({ onboardingProfile: completedProfile, baseOnboardingRevision: revisionRef.current }) })
-        .then((saved) => { revisionRef.current = saved.onboardingRevision; setLastSyncedAt(saved.updatedAt); setSyncStatus('synced'); })
-        .catch((error) => setSyncStatus(error instanceof ApiError && error.status === 409 ? 'conflict' : 'offline'));
-    }, 600);
-    return () => clearTimeout(timeout);
-  }, [cloudReady, completedProfile, user]);
+  const sync = useSnapshotSync<OnboardingProfile | null>({
+    userId: user?.id ?? null,
+    enabled: isHydrated,
+    field: 'onboardingProfile',
+    metaKey: user ? syncMetaKey(user.id) : null,
+    value: completedProfile,
+    isEmpty: (profile) => profile === null,
+    normalizeRemote: normalizeProfile,
+    merge: pickNewerProfile,
+    applyRemote: setRawProfile,
+  });
+  const { markDirty } = sync;
+  const saveProfile = useCallback((profile: OnboardingProfile) => {
+    setRawProfile(profile);
+    markDirty();
+  }, [markDirty]);
 
   const value = useMemo<OnboardingContextValue>(
     () => ({
@@ -249,9 +231,32 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       updateDraft: (patch) => setDraft((current) => ({ ...current, ...patch })),
       updateTrainingPreferences: (patch) => {
         if (!completedProfile) return;
-        const nextProfile = { ...completedProfile, ...patch };
-        setCompletedProfile(nextProfile);
+        saveProfile({ ...completedProfile, ...patch, updatedAt: new Date().toISOString() });
       },
+      isEditing,
+      startEditing: () => {
+        if (!completedProfile) return;
+        setDraft({
+          startingWeightKg: completedProfile.startingWeightKg,
+          goal: completedProfile.goal,
+          goalPace: completedProfile.goalPace,
+          age: completedProfile.age,
+          heightCm: completedProfile.heightCm,
+          biologicalSex: completedProfile.biologicalSex,
+          activityLevel: completedProfile.activityLevel,
+          plannedActivities: completedProfile.plannedActivities ?? [],
+          cardioPreference: completedProfile.cardioPreference,
+          equipmentIds: completedProfile.equipmentIds,
+          availableDays: completedProfile.availableDays,
+          sessionDurationMinutes: completedProfile.sessionDurationMinutes,
+          trainingLocation: completedProfile.trainingLocation,
+          selectedProgramId: completedProfile.selectedProgramId,
+          focusMuscleGroups: completedProfile.focusMuscleGroups ?? [],
+          focusVolumeStrategy: completedProfile.focusVolumeStrategy ?? 'redistribute',
+        });
+        setIsEditing(true);
+      },
+      cancelEditing: () => setIsEditing(false),
       completeOnboarding: () => {
         if (
           !draft.startingWeightKg ||
@@ -269,6 +274,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
           return false;
         }
 
+        const now = new Date().toISOString();
         const profile: OnboardingProfile = {
           startingWeightKg: draft.startingWeightKg,
           goal: draft.goal,
@@ -286,19 +292,20 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
           selectedProgramId: draft.selectedProgramId,
           focusMuscleGroups: draft.focusMuscleGroups,
           focusVolumeStrategy: draft.focusVolumeStrategy,
-          completedAt: new Date().toISOString(),
+          // Sua ho so giu ngay bat dau de lich su can nang/tien do k bi an di.
+          completedAt: isEditing && completedProfile ? completedProfile.completedAt : now,
+          updatedAt: now,
         };
-        setCompletedProfile(profile);
+        // Server se tu choi ho so ngoai gioi han schema; chan tu day de k ket o trang thai k dong bo dc.
+        if (!onboardingProfileSchema.safeParse(profile).success) return false;
+        saveProfile(profile);
+        setIsEditing(false);
         return true;
       },
-      resetOnboarding: () => {
-        setDraft(initialDraft);
-        setCompletedProfile(null);
-      },
-      syncStatus,
-      lastSyncedAt,
+      syncStatus: sync.status,
+      lastSyncedAt: sync.lastSyncedAt,
     }),
-    [completedProfile, draft, isHydrated, lastSyncedAt, syncStatus],
+    [completedProfile, draft, isEditing, isHydrated, saveProfile, sync.lastSyncedAt, sync.status],
   );
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;

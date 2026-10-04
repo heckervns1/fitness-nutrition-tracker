@@ -2,6 +2,8 @@ import { colors, spacing } from '@fittrack/design-tokens';
 import {
   getNutritionRecommendation,
   estimateRestingCalories,
+  parseDecimalInput,
+  parseIntegerInput,
   type BiologicalSex,
   type CardioPreference,
   type EquipmentId,
@@ -20,7 +22,7 @@ import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 
 import { ChoiceCard, InfoCard, Pill, PrimaryButton, Screen, SecondaryButton, sharedStyles, StepProgress } from '@/components/ui';
 import { useFitnessData } from '@/features/data/fitness-data-context';
-import { getProgramOptions, useOnboarding } from '@/features/onboarding/onboarding-context';
+import { getProgramOptions, PROFILE_LIMITS, useOnboarding } from '@/features/onboarding/onboarding-context';
 
 const goals: { value: TrainingGoal; title: string; description: string }[] = [
   { value: 'fat_loss', title: 'Giảm mỡ, giữ cơ', description: 'Thâm hụt vừa phải, đủ protein, resistance training và cardio tùy chọn.' },
@@ -90,12 +92,12 @@ const stepTitles = ['Cân nặng khởi tạo', 'Mục tiêu & tốc độ', 'Ca
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { draft, updateDraft, completeOnboarding, completedProfile, isHydrated } = useOnboarding();
-  const { addInitialWeight } = useFitnessData();
+  const { draft, updateDraft, completeOnboarding, completedProfile, isHydrated, isEditing, cancelEditing } = useOnboarding();
+  const { addInitialWeight, addWeightEntry } = useFitnessData();
   const [step, setStep] = useState(0);
-  const [weightText, setWeightText] = useState('');
-  const [ageText, setAgeText] = useState('');
-  const [heightText, setHeightText] = useState('');
+  const [weightText, setWeightText] = useState(draft.startingWeightKg ? String(draft.startingWeightKg) : '');
+  const [ageText, setAgeText] = useState(draft.age ? String(draft.age) : '');
+  const [heightText, setHeightText] = useState(draft.heightCm ? String(draft.heightCm) : '');
   const [customActivityName, setCustomActivityName] = useState('');
   const [customActivityHours, setCustomActivityHours] = useState('');
   const [customActivityCalories, setCustomActivityCalories] = useState('');
@@ -109,13 +111,25 @@ export default function OnboardingScreen() {
     });
   }, [draft]);
 
-  useEffect(() => { if (isHydrated && completedProfile) router.replace('/today'); }, [completedProfile, isHydrated, router]);
+  useEffect(() => { if (isHydrated && completedProfile && !isEditing) router.replace('/today'); }, [completedProfile, isEditing, isHydrated, router]);
   if (!isHydrated) return <Screen><Text style={sharedStyles.title}>Đang tải dữ liệu...</Text></Screen>;
 
+  const weightValid = Boolean(draft.startingWeightKg && draft.startingWeightKg >= PROFILE_LIMITS.minWeightKg && draft.startingWeightKg <= PROFILE_LIMITS.maxWeightKg);
+  const ageValid = Boolean(draft.age && draft.age >= PROFILE_LIMITS.minAge && draft.age <= PROFILE_LIMITS.maxAge);
+  const heightValid = Boolean(draft.heightCm && draft.heightCm >= PROFILE_LIMITS.minHeightCm && draft.heightCm <= PROFILE_LIMITS.maxHeightCm);
+  const weightHint = weightText.trim() && !weightValid
+    ? (parseDecimalInput(weightText) === null ? 'Chỉ nhập số, ví dụ 68.5 hoặc 68,5.' : `Cân nặng cần trong khoảng ${PROFILE_LIMITS.minWeightKg}–${PROFILE_LIMITS.maxWeightKg} kg.`)
+    : null;
+  const bodyHint = ageText.trim() && !ageValid
+    ? (draft.age !== null && draft.age < PROFILE_LIMITS.minAge
+      ? 'FitTrack chưa hỗ trợ tính mục tiêu tự động cho người dưới 18 tuổi. Hãy hỏi ý kiến bác sĩ hoặc chuyên gia dinh dưỡng.'
+      : `Tuổi cần là số nguyên trong khoảng ${PROFILE_LIMITS.minAge}–${PROFILE_LIMITS.maxAge}.`)
+    : heightText.trim() && !heightValid ? `Chiều cao cần trong khoảng ${PROFILE_LIMITS.minHeightCm}–${PROFILE_LIMITS.maxHeightCm} cm.` : null;
+
   const canContinue = [
-    Boolean(draft.startingWeightKg && draft.startingWeightKg >= 30 && draft.startingWeightKg <= 300),
+    weightValid,
     Boolean(draft.goal && draft.goalPace),
-    Boolean(draft.age && draft.heightCm && draft.biologicalSex),
+    Boolean(ageValid && heightValid && draft.biologicalSex),
     draft.plannedActivities.every((activity) => activity.hoursPerWeek > 0 && activity.caloriesPerHour > 0),
     Boolean(draft.availableDays.length && draft.sessionDurationMinutes && draft.trainingLocation),
     draft.equipmentIds.length > 0,
@@ -143,28 +157,34 @@ export default function OnboardingScreen() {
   });
   const updateActivity = (id: string, patch: Partial<PlannedActivity>) => updateDraft({ plannedActivities: draft.plannedActivities.map((activity) => activity.id === id ? { ...activity, ...patch } : activity) });
   const addCustomActivity = () => {
-    const hoursPerWeek = Number(customActivityHours); const caloriesPerHour = Number(customActivityCalories); const name = customActivityName.trim();
-    if (!name || !Number.isFinite(hoursPerWeek) || hoursPerWeek <= 0 || !Number.isFinite(caloriesPerHour) || caloriesPerHour <= 0) return;
+    const hoursPerWeek = parseDecimalInput(customActivityHours); const caloriesPerHour = parseDecimalInput(customActivityCalories); const name = customActivityName.trim();
+    if (!name || hoursPerWeek === null || hoursPerWeek <= 0 || hoursPerWeek > 100 || caloriesPerHour === null || caloriesPerHour <= 0 || caloriesPerHour > 3000) return;
     updateDraft({ plannedActivities: [...draft.plannedActivities, { id: `custom-${draft.plannedActivities.length}-${name.toLowerCase().replace(/\s+/g, '-')}`, name, hoursPerWeek, caloriesPerHour, source: 'custom' }] });
     setCustomActivityName(''); setCustomActivityHours(''); setCustomActivityCalories('');
   };
   const continueFlow = () => {
     if (!canContinue) return;
     if (step < stepTitles.length - 1) return setStep((value) => value + 1);
+    const previousWeight = completedProfile?.startingWeightKg;
+    const wasEditing = isEditing;
     if (completeOnboarding() && draft.startingWeightKg) {
-      addInitialWeight(draft.startingWeightKg);
+      // Sua ho so: chi them 1 lan can thu cong neu so can doi, k ghi de lan can khoi tao.
+      if (!wasEditing) addInitialWeight(draft.startingWeightKg);
+      else if (previousWeight !== draft.startingWeightKg) addWeightEntry(draft.startingWeightKg);
       router.replace('/today');
     }
   };
+  const leaveEditing = () => { cancelEditing(); router.replace('/today'); };
 
   return <Screen>
-    <View style={styles.brandRow}><Text style={styles.brand}>FITTRACK VN</Text><Text style={styles.stepLabel}>{step + 1}/{stepTitles.length}</Text></View>
+    <View style={styles.brandRow}><Text style={styles.brand}>{isEditing ? 'CHỈNH SỬA HỒ SƠ' : 'FITTRACK VN'}</Text><Text style={styles.stepLabel}>{step + 1}/{stepTitles.length}</Text></View>
     <StepProgress current={step + 1} total={stepTitles.length} />
     <View style={styles.heading}><Text style={sharedStyles.eyebrow}>BƯỚC {step + 1}</Text><Text style={sharedStyles.title}>{stepTitles[step]}</Text></View>
 
     {step === 0 ? <InfoCard>
       <Text style={sharedStyles.body}>Nhập lần cân đầu tiên. App sẽ dùng trung bình tuần, không đánh giá tiến độ từ một lần cân đơn lẻ.</Text>
-      <View style={styles.inlineInput}><TextInput accessibilityLabel="Cân nặng khởi tạo kilogram" keyboardType="decimal-pad" value={weightText} onChangeText={(value) => { setWeightText(value); updateDraft({ startingWeightKg: Number(value) || null }); }} placeholder="Ví dụ 68.5" placeholderTextColor={colors.disabled} style={styles.input}/><Text style={styles.unit}>kg</Text></View>
+      <View style={styles.inlineInput}><TextInput accessibilityLabel="Cân nặng khởi tạo kilogram" keyboardType="decimal-pad" value={weightText} onChangeText={(value) => { setWeightText(value); updateDraft({ startingWeightKg: parseDecimalInput(value) }); }} placeholder="Ví dụ 68.5" placeholderTextColor={colors.disabled} style={styles.input}/><Text style={styles.unit}>kg</Text></View>
+      {weightHint ? <Text accessibilityRole="alert" style={styles.hint}>{weightHint}</Text> : null}
     </InfoCard> : null}
 
     {step === 1 ? <View style={styles.options}>
@@ -176,8 +196,9 @@ export default function OnboardingScreen() {
 
     {step === 2 ? <View style={styles.options}>
       <InfoCard><Text style={sharedStyles.body}>Mifflin–St Jeor cần tuổi, chiều cao và giới tính sinh học để ước tính năng lượng nghỉ. Đây không phải phép đo chuyển hóa trực tiếp.</Text>
-        <TextInput accessibilityLabel="Tuổi" keyboardType="number-pad" value={ageText} onChangeText={(value) => { setAgeText(value); updateDraft({ age: Number(value) || null }); }} placeholder="Tuổi (18–80)" placeholderTextColor={colors.disabled} style={styles.input}/>
-        <TextInput accessibilityLabel="Chiều cao centimeter" keyboardType="decimal-pad" value={heightText} onChangeText={(value) => { setHeightText(value); updateDraft({ heightCm: Number(value) || null }); }} placeholder="Chiều cao cm" placeholderTextColor={colors.disabled} style={styles.input}/>
+        <TextInput accessibilityLabel="Tuổi" keyboardType="number-pad" value={ageText} onChangeText={(value) => { setAgeText(value); updateDraft({ age: parseIntegerInput(value) }); }} placeholder="Tuổi (18–80)" placeholderTextColor={colors.disabled} style={styles.input}/>
+        <TextInput accessibilityLabel="Chiều cao centimeter" keyboardType="decimal-pad" value={heightText} onChangeText={(value) => { setHeightText(value); updateDraft({ heightCm: parseDecimalInput(value) }); }} placeholder="Chiều cao cm" placeholderTextColor={colors.disabled} style={styles.input}/>
+        {bodyHint ? <Text accessibilityRole="alert" style={styles.hint}>{bodyHint}</Text> : null}
       </InfoCard>
       <Text style={sharedStyles.sectionTitle}>Giới tính dùng cho công thức</Text>
       {([{ value: 'female', title: 'Nữ' }, { value: 'male', title: 'Nam' }] as { value: BiologicalSex; title: string }[]).map((item) => <ChoiceCard key={item.value} title={item.title} selected={draft.biologicalSex === item.value} onPress={() => updateDraft({ biologicalSex: item.value })} />)}
@@ -188,8 +209,8 @@ export default function OnboardingScreen() {
     {step === 3 ? <View style={styles.options}>
       <Text style={sharedStyles.subtitle}>Tick hoạt động thường làm, sau đó nhập tổng số giờ mỗi tuần. Calories/giờ là ước tính ròng và có thể sửa theo đồng hồ hoặc dữ liệu của bạn.</Text>
       <View style={sharedStyles.row}>{activityPresets.map((preset) => <Pill key={preset.id} label={preset.name} selected={draft.plannedActivities.some((activity) => activity.id === preset.id)} onPress={() => toggleActivityPreset(preset)}/>)}</View>
-      {draft.plannedActivities.map((activity) => <InfoCard key={activity.id}><View style={styles.activityHeader}><Text style={sharedStyles.sectionTitle}>{activity.name}</Text><Pressable accessibilityRole="button" onPress={() => updateDraft({ plannedActivities: draft.plannedActivities.filter((item) => item.id !== activity.id) })}><Text style={styles.removeActivity}>Xóa</Text></Pressable></View><View style={styles.activityInputs}><View style={styles.activityInputGroup}><Text style={styles.inputLabel}>GIỜ/TUẦN</Text><TextInput accessibilityLabel={`Số giờ ${activity.name} mỗi tuần`} keyboardType="decimal-pad" value={String(activity.hoursPerWeek)} onChangeText={(value) => updateActivity(activity.id, { hoursPerWeek: Number(value) || 0 })} style={styles.input}/></View><View style={styles.activityInputGroup}><Text style={styles.inputLabel}>KCAL RÒNG/GIỜ</Text><TextInput accessibilityLabel={`Calories mỗi giờ ${activity.name}`} keyboardType="number-pad" value={String(activity.caloriesPerHour)} onChangeText={(value) => updateActivity(activity.id, { caloriesPerHour: Number(value) || 0 })} style={styles.input}/></View></View><Text style={styles.activityTotal}>≈ {Math.round(activity.hoursPerWeek * activity.caloriesPerHour / 7)} kcal/ngày tính trung bình tuần</Text></InfoCard>)}
-      <InfoCard><Text style={sharedStyles.sectionTitle}>Hoạt động không có trong danh sách</Text><TextInput accessibilityLabel="Tên hoạt động tự nhập" value={customActivityName} onChangeText={setCustomActivityName} placeholder="Ví dụ: leo núi" placeholderTextColor={colors.disabled} style={styles.input}/><View style={styles.activityInputs}><TextInput accessibilityLabel="Số giờ hoạt động tự nhập mỗi tuần" keyboardType="decimal-pad" value={customActivityHours} onChangeText={setCustomActivityHours} placeholder="Giờ/tuần" placeholderTextColor={colors.disabled} style={[styles.input, styles.activityInputGroup]}/><TextInput accessibilityLabel="Calories hoạt động tự nhập mỗi giờ" keyboardType="number-pad" value={customActivityCalories} onChangeText={setCustomActivityCalories} placeholder="kcal ròng/giờ" placeholderTextColor={colors.disabled} style={[styles.input, styles.activityInputGroup]}/></View><PrimaryButton label="Thêm hoạt động" disabled={!customActivityName.trim() || Number(customActivityHours) <= 0 || Number(customActivityCalories) <= 0} onPress={addCustomActivity}/></InfoCard>
+      {draft.plannedActivities.map((activity) => <InfoCard key={activity.id}><View style={styles.activityHeader}><Text style={sharedStyles.sectionTitle}>{activity.name}</Text><Pressable accessibilityRole="button" onPress={() => updateDraft({ plannedActivities: draft.plannedActivities.filter((item) => item.id !== activity.id) })}><Text style={styles.removeActivity}>Xóa</Text></Pressable></View><View style={styles.activityInputs}><View style={styles.activityInputGroup}><Text style={styles.inputLabel}>GIỜ/TUẦN</Text><TextInput accessibilityLabel={`Số giờ ${activity.name} mỗi tuần`} keyboardType="decimal-pad" value={String(activity.hoursPerWeek)} onChangeText={(value) => updateActivity(activity.id, { hoursPerWeek: Math.min(100, parseDecimalInput(value) ?? 0) })} style={styles.input}/></View><View style={styles.activityInputGroup}><Text style={styles.inputLabel}>KCAL RÒNG/GIỜ</Text><TextInput accessibilityLabel={`Calories mỗi giờ ${activity.name}`} keyboardType="number-pad" value={String(activity.caloriesPerHour)} onChangeText={(value) => updateActivity(activity.id, { caloriesPerHour: Math.min(3000, parseDecimalInput(value) ?? 0) })} style={styles.input}/></View></View><Text style={styles.activityTotal}>≈ {Math.round(activity.hoursPerWeek * activity.caloriesPerHour / 7)} kcal/ngày tính trung bình tuần</Text></InfoCard>)}
+      <InfoCard><Text style={sharedStyles.sectionTitle}>Hoạt động không có trong danh sách</Text><TextInput accessibilityLabel="Tên hoạt động tự nhập" value={customActivityName} onChangeText={setCustomActivityName} placeholder="Ví dụ: leo núi" placeholderTextColor={colors.disabled} style={styles.input}/><View style={styles.activityInputs}><TextInput accessibilityLabel="Số giờ hoạt động tự nhập mỗi tuần" keyboardType="decimal-pad" value={customActivityHours} onChangeText={setCustomActivityHours} placeholder="Giờ/tuần" placeholderTextColor={colors.disabled} style={[styles.input, styles.activityInputGroup]}/><TextInput accessibilityLabel="Calories hoạt động tự nhập mỗi giờ" keyboardType="number-pad" value={customActivityCalories} onChangeText={setCustomActivityCalories} placeholder="kcal ròng/giờ" placeholderTextColor={colors.disabled} style={[styles.input, styles.activityInputGroup]}/></View><PrimaryButton label="Thêm hoạt động" disabled={!customActivityName.trim() || !((parseDecimalInput(customActivityHours) ?? 0) > 0) || !((parseDecimalInput(customActivityCalories) ?? 0) > 0)} onPress={addCustomActivity}/></InfoCard>
       {recommendation ? <InfoCard style={styles.activitySummary}><Text style={styles.baseEyebrow}>CÔNG ĐOẠN 2</Text><Text style={styles.baseValue}>+{recommendation.activityCaloriesPerDay} kcal hoạt động/ngày</Text><Text style={sharedStyles.body}>Maintenance mới: {recommendation.baseDailyCalories} nền + {recommendation.activityCaloriesPerDay} hoạt động = {recommendation.maintenanceCalories} kcal/ngày.</Text></InfoCard> : null}
     </View> : null}
 
@@ -216,18 +237,19 @@ export default function OnboardingScreen() {
       <Text style={styles.medical}>Dừng tập và tìm trợ giúp phù hợp nếu đau ngực, khó thở bất thường, chóng mặt/ngất hoặc đau sắc. App không chẩn đoán hay điều trị chấn thương.</Text>
     </View> : null}
 
-    <View style={styles.footer}>{step > 0 ? <SecondaryButton label="Quay lại" onPress={() => setStep((value) => value - 1)} /> : null}<PrimaryButton label={step === stepTitles.length - 1 ? 'Tạo kế hoạch' : 'Tiếp tục'} disabled={!canContinue} onPress={continueFlow}/></View>
+    <View style={styles.footer}>{step > 0 ? <SecondaryButton label="Quay lại" onPress={() => setStep((value) => value - 1)} /> : null}<PrimaryButton label={step === stepTitles.length - 1 ? (isEditing ? 'Lưu thay đổi' : 'Tạo kế hoạch') : 'Tiếp tục'} disabled={!canContinue} onPress={continueFlow}/>{isEditing ? <SecondaryButton label="Hủy chỉnh sửa" onPress={leaveEditing}/> : null}</View>
   </Screen>;
 }
 
 const styles = StyleSheet.create({
   equipmentGuide: { width: '100%', height: 180, borderRadius: 18, backgroundColor: colors.primarySoft }, imageCaption: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
-  baseCard: { backgroundColor: colors.primarySoft }, baseEyebrow: { color: colors.primaryStrong, fontSize: 11, fontWeight: '900', letterSpacing: 1 }, baseValue: { color: colors.primaryStrong, fontSize: 22, fontWeight: '900' }, activityHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }, removeActivity: { color: '#A13F36', fontWeight: '800' }, activityInputs: { flexDirection: 'row', gap: spacing.md }, activityInputGroup: { flex: 1 }, inputLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '800' }, activityTotal: { color: colors.primaryStrong, fontSize: 12, fontWeight: '800' }, activitySummary: { backgroundColor: '#FFF8EE' },
+  baseCard: { backgroundColor: colors.primarySoft }, baseEyebrow: { color: colors.primaryStrong, fontSize: 11, fontWeight: '900', letterSpacing: 1 }, baseValue: { color: colors.primaryStrong, fontSize: 22, fontWeight: '900' }, activityHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }, removeActivity: { color: '#A13F36', fontWeight: '800' }, activityInputs: { flexDirection: 'row', gap: spacing.md }, activityInputGroup: { flex: 1, minWidth: 0 }, inputLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '800' }, activityTotal: { color: colors.primaryStrong, fontSize: 12, fontWeight: '800' }, activitySummary: { backgroundColor: '#FFF8EE' },
   brandRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { color: colors.text, fontWeight: '900', letterSpacing: 1.2 }, stepLabel: { color: colors.textMuted, fontWeight: '700' },
   heading: { gap: spacing.xs }, options: { gap: spacing.md }, footer: { marginTop: 'auto', gap: spacing.xs, paddingTop: spacing.lg },
   inlineInput: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: { flex: 1, minHeight: 50, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: 14, color: colors.text, backgroundColor: colors.background, fontSize: 17 },
+  hint: { color: '#8A4F18', fontSize: 13, lineHeight: 19, fontWeight: '700' },
+  input: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: 14, color: colors.text, backgroundColor: colors.background, fontSize: 17 },
   unit: { color: colors.textMuted, fontWeight: '800' }, warning: { color: '#8A4F18', backgroundColor: '#FFF3E3', padding: spacing.md, borderRadius: 14, lineHeight: 21 },
   medical: { color: '#7A3E38', backgroundColor: '#FFF0EE', padding: spacing.md, borderRadius: 14, fontSize: 13, lineHeight: 20 },
   targetCard: { backgroundColor: colors.primaryStrong, borderColor: colors.primaryStrong }, targetEyebrow: { color: '#CDE8D4', fontSize: 11, fontWeight: '800', letterSpacing: 1 },

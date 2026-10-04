@@ -2,7 +2,7 @@ import type { AuthResponse, PublicUser, RegistrationResponse } from '@fittrack/s
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
-import { apiRequest, loadStoredToken, setMemoryToken, setStoredToken } from '@/features/auth/api-client';
+import { ApiError, apiRequest, loadStoredToken, setMemoryToken, setStoredToken } from '@/features/auth/api-client';
 
 type AuthContextValue = {
   user: PublicUser | null;
@@ -15,6 +15,7 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const CACHED_USER_KEY = 'fittrack:auth:last-user:v1';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
@@ -28,8 +29,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const response = await apiRequest<{ user: PublicUser }>('/api/auth/me');
         if (active) setUser(response.user);
-      } catch {
-        await setStoredToken(null);
+        void AsyncStorage.setItem(CACHED_USER_KEY, JSON.stringify(response.user));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          // Chi xoa phien khi may chu xac nhan phien het han; mat mang thi giu nguyen de dung offline.
+          await setStoredToken(null);
+          await AsyncStorage.removeItem(CACHED_USER_KEY);
+        } else if (token) {
+          const cached = await AsyncStorage.getItem(CACHED_USER_KEY).catch(() => null);
+          if (cached && active) setUser(JSON.parse(cached) as PublicUser);
+        }
       } finally {
         if (active) setIsLoading(false);
       }
@@ -43,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ email, password }),
     });
     await setStoredToken(response.token ?? null);
+    void AsyncStorage.setItem(CACHED_USER_KEY, JSON.stringify(response.user));
     setUser(response.user);
   };
 
@@ -62,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ token }),
     });
     await setStoredToken(response.token ?? null);
+    void AsyncStorage.setItem(CACHED_USER_KEY, JSON.stringify(response.user));
     setUser(response.user);
   };
 
@@ -76,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await apiRequest('/api/auth/logout', { method: 'POST' });
       } finally {
         await setStoredToken(null);
+        await AsyncStorage.removeItem(CACHED_USER_KEY);
         setUser(null);
       }
     },
@@ -83,6 +95,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (user) await AsyncStorage.multiRemove([
         `fittrack:user:${user.id}:onboarding-profile:v3`,
         `fittrack:user:${user.id}:fitness-data:v3`,
+        `fittrack:user:${user.id}:onboarding-sync-meta:v1`,
+        `fittrack:user:${user.id}:fitness-sync-meta:v1`,
+        CACHED_USER_KEY,
       ]);
       await setStoredToken(null);
       setUser(null);

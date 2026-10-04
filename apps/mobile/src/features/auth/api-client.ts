@@ -11,10 +11,15 @@ export class ApiError extends Error {
 }
 
 const loopbackHosts = new Set(['127.0.0.1', 'localhost']);
+const REQUEST_TIMEOUT_MS = 20_000;
 
 export function getApiBaseUrl() {
-  const configured = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
-  if (configured) {
+  const configured = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/$/, '');
+  // Ban web deploy chung origin voi API (Next.js phuc vu ca hai) -> goi duong dan tuong doi, cookie same-site.
+  if (Platform.OS === 'web' && (configured === 'same-origin' || (!configured && typeof window !== 'undefined' && !loopbackHosts.has(window.location.hostname)))) {
+    return '';
+  }
+  if (configured && configured !== 'same-origin') {
     // Web can mo bang localhost hoac 127.0.0.1. Dong bo hostname de cookie SameSite k bi mat sau reload.
     if (Platform.OS === 'web' && typeof window !== 'undefined' && loopbackHosts.has(window.location.hostname)) {
       try {
@@ -65,10 +70,14 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (sessionToken) headers.set('Authorization', `Bearer ${sessionToken}`);
 
   let response: Response;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    response = await fetch(`${getApiBaseUrl()}${path}`, { ...init, headers, credentials: 'include' });
+    response = await fetch(`${getApiBaseUrl()}${path}`, { ...init, headers, credentials: 'include', signal: init.signal ?? controller.signal });
   } catch {
-    throw new ApiError(`Không kết nối được máy chủ tại ${getApiBaseUrl()}.`, 0);
+    throw new ApiError(`Không kết nối được máy chủ${getApiBaseUrl() ? ` tại ${getApiBaseUrl()}` : ''}. Kiểm tra mạng rồi thử lại.`, 0);
+  } finally {
+    clearTimeout(timeout);
   }
   const body = response.status === 204 ? null : await response.json().catch(() => null) as { error?: string; code?: string } | null;
   if (!response.ok) throw new ApiError(body?.error ?? 'Yêu cầu không thành công.', response.status, body?.code);

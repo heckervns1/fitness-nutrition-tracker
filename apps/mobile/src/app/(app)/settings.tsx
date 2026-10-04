@@ -10,7 +10,9 @@ import { useOnboarding } from '@/features/onboarding/onboarding-context';
 
 const syncLabels = {
   loading: 'Đang kiểm tra', syncing: 'Đang đồng bộ', synced: 'Đã đồng bộ',
-  offline: 'Chưa thể kết nối', conflict: 'Có xung đột – dữ liệu máy này chưa ghi đè lên máy chủ',
+  offline: 'Chưa kết nối được – dữ liệu vẫn lưu trên máy và sẽ tự gửi khi có mạng',
+  conflict: 'Xung đột lặp lại – app đang giữ dữ liệu trên máy này',
+  error: 'Máy chủ từ chối dữ liệu – hãy xuất dữ liệu và báo lỗi',
 } as const;
 
 export default function SettingsScreen() {
@@ -59,7 +61,8 @@ export default function SettingsScreen() {
 
   const latestSync = [onboarding.lastSyncedAt, fitness.lastSyncedAt].filter(Boolean).sort().at(-1);
   const hasConflict = onboarding.syncStatus === 'conflict' || fitness.syncStatus === 'conflict';
-  const combined = hasConflict ? 'conflict' : onboarding.syncStatus === 'offline' || fitness.syncStatus === 'offline' ? 'offline'
+  const hasError = onboarding.syncStatus === 'error' || fitness.syncStatus === 'error';
+  const combined = hasError ? 'error' : hasConflict ? 'conflict' : onboarding.syncStatus === 'offline' || fitness.syncStatus === 'offline' ? 'offline'
     : onboarding.syncStatus === 'syncing' || fitness.syncStatus === 'syncing' ? 'syncing'
       : onboarding.syncStatus === 'loading' || fitness.syncStatus === 'loading' ? 'loading' : 'synced';
 
@@ -67,9 +70,9 @@ export default function SettingsScreen() {
     <View><Text style={sharedStyles.eyebrow}>TÀI KHOẢN & QUYỀN RIÊNG TƯ</Text><Text style={sharedStyles.title}>Cài đặt</Text></View>
     <InfoCard style={styles.card}>
       <Text style={styles.heading}>{user?.email}</Text>
-      <Text style={[styles.status, hasConflict && styles.warning]}>{syncLabels[combined]}</Text>
+      <Text style={[styles.status, (hasConflict || hasError) && styles.warning]}>{syncLabels[combined]}</Text>
       <Text style={sharedStyles.body}>{latestSync ? `Lần gần nhất: ${new Date(latestSync).toLocaleString('vi-VN')}` : 'Chưa có lần đồng bộ thành công.'}</Text>
-      {hasConflict ? <Text style={styles.warning}>FitTrack đã dừng ghi để bảo vệ dữ liệu. Đăng xuất rồi đăng nhập lại để tải bản máy chủ; dữ liệu cục bộ vẫn còn trên thiết bị.</Text> : null}
+      {hasConflict ? <Text style={styles.warning}>Hai thiết bị đang sửa cùng lúc. App sẽ tự gộp dữ liệu và thử lại; không cần đăng xuất. Nếu trạng thái này kéo dài, hãy xuất dữ liệu JSON để giữ bản sao.</Text> : null}
     </InfoCard>
     <InfoCard style={styles.card}>
       <Text style={styles.heading}>Dữ liệu của bạn</Text>

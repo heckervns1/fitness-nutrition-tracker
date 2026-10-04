@@ -1,7 +1,7 @@
 import { colors, spacing } from '@fittrack/design-tokens';
-import { getWeeklyWeightSummaries, startOfLocalWeek } from '@fittrack/shared';
+import { getWeeklyWeightSummaries, parseDecimalInput, parseIntegerInput, startOfLocalWeek } from '@fittrack/shared';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { InfoCard, Pill, PrimaryButton, Screen, sharedStyles } from '@/components/ui';
 import { useFitnessData } from '@/features/data/fitness-data-context';
@@ -40,6 +40,7 @@ export default function ProgressScreen() {
   const [unusualPain, setUnusualPain] = useState(false);
   const [nutritionAdherence, setNutritionAdherence] = useState('80');
   const [checkinNote, setCheckinNote] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const todayTime = dayStart(new Date()).getTime();
   const joinedAtTime = dayStart(new Date(completedProfile?.completedAt ?? new Date())).getTime();
   const activeWeightEntries = useMemo(
@@ -50,15 +51,19 @@ export default function ProgressScreen() {
   const rangeStartTime = rangeOption === 'all'
     ? joinedAtTime
     : Math.max(joinedAtTime, todayTime - (rangeOption - 1) * 86_400_000);
-  const chartEntries = useMemo(
-    () => [...activeWeightEntries]
-      .filter((entry) => {
-        const time = new Date(entry.recordedAt).getTime();
-        return time >= rangeStartTime && time < todayTime + 86_400_000;
-      })
-      .sort((left, right) => left.recordedAt.localeCompare(right.recordedAt)),
-    [activeWeightEntries, rangeStartTime, todayTime],
-  );
+  // Bieu do ve trung binh tung ngay (1 cot/ngay) de can nhieu lan/ngay hay dung lau dai k lam tran man hinh.
+  const chartEntries = useMemo(() => {
+    const byDay = new Map<number, number[]>();
+    for (const entry of activeWeightEntries) {
+      const time = new Date(entry.recordedAt).getTime();
+      if (time < rangeStartTime || time >= todayTime + 86_400_000) continue;
+      const day = dayStart(new Date(entry.recordedAt)).getTime();
+      byDay.set(day, [...(byDay.get(day) ?? []), entry.weightKg]);
+    }
+    return [...byDay.entries()]
+      .sort(([left], [right]) => left - right)
+      .map(([day, values]) => ({ id: String(day), recordedAt: new Date(day).toISOString(), weightKg: Math.round(values.reduce((sum, value) => sum + value, 0) / values.length * 10) / 10 }));
+  }, [activeWeightEntries, rangeStartTime, todayTime]);
 
   // Trung binh tung ngay truoc, roi moi tinh trung binh tuan de 1 ngay can nhieu lan k bi nang hon.
   const weekly = useMemo(() => getWeeklyWeightSummaries(activeWeightEntries), [activeWeightEntries]);
@@ -74,15 +79,16 @@ export default function ProgressScreen() {
   const currentWeekCheckin = [...weeklyCheckins].reverse().find((item) => item.weekStart === currentWeekStart);
 
   const saveWeight = () => {
-    const value = Number(weight);
-    if (!Number.isFinite(value) || value < 30 || value > 300) return;
+    const value = parseDecimalInput(weight);
+    if (value === null || value < 30 || value > 300) return setFormError('Cân nặng cần là số từ 30 đến 300 kg, ví dụ 68,5.');
     addWeightEntry(Math.round(value * 10) / 10);
-    setWeight('');
+    setWeight(''); setFormError(null);
   };
 
   const submitWeeklyCheckin = () => {
-    const adherence = Number(nutritionAdherence);
-    if (!Number.isFinite(adherence) || adherence < 0 || adherence > 100) return;
+    const adherence = parseIntegerInput(nutritionAdherence);
+    if (adherence === null || adherence < 0 || adherence > 100) return setFormError('Mức bám kế hoạch cần là số nguyên từ 0 đến 100.');
+    setFormError(null);
     saveWeeklyCheckin({
       sleepQuality,
       fatigue,
@@ -137,6 +143,7 @@ export default function ProgressScreen() {
 
       <TextInput accessibilityLabel="Ghi chú check-in" multiline maxLength={500} placeholder="Ghi chú thêm: lịch ngủ, stress, đau ở đâu..." placeholderTextColor={colors.disabled} value={checkinNote} onChangeText={setCheckinNote} style={[styles.input, styles.noteInput]}/>
       <PrimaryButton label={currentWeekCheckin ? 'Cập nhật check-in tuần này' : 'Lưu check-in tuần'} onPress={submitWeeklyCheckin}/>
+      {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
 
       {currentWeekCheckin ? <View style={[styles.checkinResult, currentWeekCheckin.status === 'safety_hold' ? styles.safetyResult : currentWeekCheckin.status === 'manage_fatigue' ? styles.fatigueResult : styles.readyResult]}>
         <Text style={styles.checkinHeadline}>{currentWeekCheckin.headline}</Text>
@@ -164,6 +171,7 @@ export default function ProgressScreen() {
       <Text style={sharedStyles.body}>Cân trong điều kiện tương tự nếu có thể, ví dụ buổi sáng sau vệ sinh.</Text>
       <View style={styles.inputRow}><TextInput accessibilityLabel="Cân nặng kilogram" keyboardType="decimal-pad" placeholder="Ví dụ 68.5" placeholderTextColor={colors.disabled} value={weight} onChangeText={setWeight} style={styles.input}/><Text style={styles.unit}>kg</Text></View>
       <PrimaryButton label="Lưu cân nặng" disabled={!weight} onPress={saveWeight}/>
+      {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
     </InfoCard>
 
     <InfoCard>
@@ -175,11 +183,11 @@ export default function ProgressScreen() {
           : <View key={days} style={styles.disabledPill}><Text style={styles.disabledPillText}>{days} ngày · chưa đủ dữ liệu</Text></View>)}
       </View>
       <Text style={styles.rangeNote}>Không thể chọn trước ngày bắt đầu {new Intl.DateTimeFormat('vi-VN').format(new Date(joinedAtTime))} hoặc sau hôm nay.</Text>
-      {chartEntries.length ? <View style={styles.chart}>{chartEntries.map((entry) => {
+      {chartEntries.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chart}>{chartEntries.map((entry) => {
         const spread = Math.max(max - min, 1);
         const height = 36 + (entry.weightKg - min) / spread * 72;
         return <View key={entry.id} style={styles.barColumn}><Text style={styles.barValue}>{entry.weightKg}</Text><View style={[styles.bar, { height }]}/><Text style={styles.barDate}>{new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(new Date(entry.recordedAt))}</Text></View>;
-      })}</View> : <Text style={sharedStyles.body}>Chưa có lần cân trong khoảng hợp lệ.</Text>}
+      })}</ScrollView> : <Text style={sharedStyles.body}>Chưa có lần cân trong khoảng hợp lệ.</Text>}
     </InfoCard>
 
     <InfoCard>
@@ -244,13 +252,14 @@ const styles = StyleSheet.create({
   savedBadge: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: 999, backgroundColor: colors.primarySoft },
   savedBadgeText: { color: colors.primaryStrong, fontSize: 12, fontWeight: '800' },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: { flex: 1, minHeight: 50, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: 14, color: colors.text, backgroundColor: colors.background, fontSize: 18, fontWeight: '700' },
+  input: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: 14, color: colors.text, backgroundColor: colors.background, fontSize: 18, fontWeight: '700' },
   unit: { color: colors.textMuted, fontWeight: '700' },
   disabledPill: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: 999, backgroundColor: '#ECEFEC' },
   disabledPillText: { color: colors.disabled, fontSize: 13, fontWeight: '700' },
   rangeNote: { color: colors.textMuted, fontSize: 12 },
-  chart: { minHeight: 170, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs, paddingTop: spacing.md },
-  barColumn: { minWidth: 42, flex: 1, alignItems: 'center', gap: 5 },
+  chart: { flexGrow: 1, minHeight: 170, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs, paddingTop: spacing.md },
+  barColumn: { width: 42, flexGrow: 1, alignItems: 'center', gap: 5 },
+  formError: { color: '#A23D36', fontSize: 13, lineHeight: 19, fontWeight: '700' },
   bar: { width: '60%', maxWidth: 28, borderRadius: 8, backgroundColor: colors.primary },
   barValue: { color: colors.text, fontSize: 10, fontWeight: '700' },
   barDate: { color: colors.textMuted, fontSize: 9 },

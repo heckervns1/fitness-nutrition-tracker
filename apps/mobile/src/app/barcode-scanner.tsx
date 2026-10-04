@@ -1,5 +1,5 @@
 import { colors, spacing } from '@fittrack/design-tokens';
-import type { BarcodeProduct } from '@fittrack/shared';
+import { parseDecimalInput, type BarcodeProduct } from '@fittrack/shared';
 import { CameraView, type BarcodeScanningResult, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -94,16 +94,13 @@ export default function BarcodeScannerScreen() {
 
   const save = () => {
     if (!product) return;
-    const calories = Number(editor.calories);
-    const protein = Number(editor.protein);
-    const carbs = Number(editor.carbs);
-    const fat = Number(editor.fat);
-    const amount = Number(editor.amount);
-    const values = [calories, protein, carbs, fat, amount];
-    if (!editor.name.trim() || values.some((value) => !Number.isFinite(value) || value < 0) || amount <= 0) {
-      setError('Hãy nhập tên, khối lượng lớn hơn 0 và đủ bốn chỉ số dinh dưỡng không âm.');
+    const parsed = [editor.calories, editor.protein, editor.carbs, editor.fat, editor.amount].map(parseDecimalInput);
+    if (!editor.name.trim() || parsed.some((value) => value === null || value < 0) || (parsed[4] ?? 0) <= 0) {
+      // O trong k con bi hieu ngam la 0 nhu Number('') truoc day.
+      setError('Hãy nhập tên, khối lượng lớn hơn 0 và đủ bốn chỉ số dinh dưỡng không âm (ô trống không được tính là 0).');
       return;
     }
+    const [calories, protein, carbs, fat, amount] = parsed as number[];
     const scale = amount / 100;
     addFoodEntry({
       name: editor.name.trim(),

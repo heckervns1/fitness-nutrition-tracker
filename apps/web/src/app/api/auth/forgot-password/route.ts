@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { consumeRateLimit, createRateLimitKey, issuePasswordResetToken } from '@/lib/auth-security';
 import { sendPasswordResetEmail } from '@/lib/email';
-import { jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
+import { clientIp, jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
 import { logError, logEvent } from '@/lib/logging';
 
 const genericMessage = 'Nếu email thuộc một tài khoản, hướng dẫn đặt lại mật khẩu sẽ được gửi.';
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   try {
     const parsed = forgotPasswordRequestSchema.safeParse(await readJson(request, 8_192));
     if (!parsed.success) return jsonError(request, 'Email không hợp lệ.', 400);
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const ip = clientIp(request);
     const accountKey = createRateLimitKey('password-forgot-account', parsed.data.email);
     const ipKey = createRateLimitKey('password-forgot-ip', ip);
     const [accountLimit, ipLimit] = await Promise.all([

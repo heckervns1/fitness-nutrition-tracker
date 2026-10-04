@@ -73,7 +73,7 @@ export async function PUT(request: Request) {
       }, { status: 409 }), request);
     }
     if (error instanceof Error && error.message === 'UNSUPPORTED_MEDIA_TYPE') return jsonError(request, 'Chỉ chấp nhận JSON.', 415);
-    if (error instanceof Error && error.message === 'PAYLOAD_TOO_LARGE') return jsonError(request, 'Dữ liệu đồng bộ vượt quá 1.5 MB.', 413);
+    if (error instanceof Error && error.message === 'PAYLOAD_TOO_LARGE') return jsonError(request, 'Dữ liệu đồng bộ vượt quá 4 MB.', 413);
     console.error('user_data_sync_failed', error);
     return jsonError(request, 'Không thể đồng bộ dữ liệu lúc này.', 500);
   }

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { consumeRateLimit, createRateLimitKey, issueEmailVerificationToken } from '@/lib/auth-security';
 import { sendEmailVerificationEmail } from '@/lib/email';
-import { jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
+import { clientIp, jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
 import { logError, logEvent } from '@/lib/logging';
 
 const genericMessage = 'Nếu email đang chờ xác minh, một liên kết mới sẽ được gửi.';
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   try {
     const parsed = resendEmailVerificationRequestSchema.safeParse(await readJson(request, 8_192));
     if (!parsed.success) return jsonError(request, 'Email không hợp lệ.', 400);
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const ip = clientIp(request);
     const [accountLimit, ipLimit] = await Promise.all([
       consumeRateLimit({ key: createRateLimitKey('email-verify-account', parsed.data.email), scope: 'email-verify-account', limit: 3, windowMs: 60 * 60 * 1000 }),
       consumeRateLimit({ key: createRateLimitKey('email-verify-ip', ip), scope: 'email-verify-ip', limit: 20, windowMs: 60 * 60 * 1000 }),

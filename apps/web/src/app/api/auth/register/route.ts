@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 import { hashPassword } from '@/lib/auth';
 import { consumeRateLimit, createRateLimitKey, issueEmailVerificationToken } from '@/lib/auth-security';
 import { sendEmailVerificationEmail } from '@/lib/email';
-import { jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
+import { clientIp, jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
 import { logError, logEvent } from '@/lib/logging';
 
 export function OPTIONS(request: Request) {
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   try {
     const parsed = registerRequestSchema.safeParse(await readJson(request, 8_192));
     if (!parsed.success) return jsonError(request, parsed.error.issues[0]?.message ?? 'Dữ liệu đăng ký không hợp lệ.', 400);
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const ip = clientIp(request);
     const [ipLimit, accountLimit] = await Promise.all([
       consumeRateLimit({ key: createRateLimitKey('register-ip', ip), scope: 'register-ip', limit: 20, windowMs: 60 * 60 * 1000 }),
       consumeRateLimit({ key: createRateLimitKey('register-account', parsed.data.email), scope: 'register-account', limit: 5, windowMs: 60 * 60 * 1000 }),

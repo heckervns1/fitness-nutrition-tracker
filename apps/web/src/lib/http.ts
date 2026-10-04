@@ -52,6 +52,15 @@ export function getRequestId(request: Request) {
   return value;
 }
 
+// IP client dung cho rate limit. Vercel/Render/Fly dat x-real-ip hoac ghi de x-forwarded-for o edge,
+// nen uu tien x-real-ip; chi lay phan tu dau x-forwarded-for khi k co.
+export function clientIp(request: Request) {
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp.slice(0, 64);
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return forwarded ? forwarded.slice(0, 64) : 'local';
+}
+
 export function preflight(request: Request) {
   const response = new NextResponse(null, { status: 204 });
   response.headers.set('Access-Control-Allow-Methods', 'GET,PUT,POST,PATCH,DELETE,OPTIONS');
@@ -64,7 +73,8 @@ export function jsonError(request: Request, message: string, status: number, cod
   return withCors(NextResponse.json({ error: message, ...(code ? { code } : {}), requestId: getRequestId(request) }, { status }), request);
 }
 
-export async function readJson(request: Request, maxBytes = 1_500_000): Promise<unknown> {
+// Vercel gioi han body 4.5 MB; snapshot JSON de duoi 4 MB.
+export async function readJson(request: Request, maxBytes = 4_000_000): Promise<unknown> {
   const contentType = request.headers.get('content-type') ?? '';
   if (!contentType.toLowerCase().startsWith('application/json')) {
     throw new Error('UNSUPPORTED_MEDIA_TYPE');

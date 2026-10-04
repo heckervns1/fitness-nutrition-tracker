@@ -46,6 +46,15 @@ export async function verifyPassword(password: string, encoded: string) {
   return timingSafeEqual(derived, expected);
 }
 
+// Hash gia de email k ton tai van ton cung thoi gian scrypt nhu email that (chong do tai khoan qua timing).
+let dummyPasswordHash: Promise<string> | null = null;
+export async function verifyPasswordOrDummy(password: string, encoded: string | null) {
+  if (encoded) return verifyPassword(password, encoded);
+  dummyPasswordHash ??= hashPassword(randomBytes(24).toString('base64url'));
+  await verifyPassword(password, await dummyPasswordHash);
+  return false;
+}
+
 export function tokenHash(token: string) {
   return createHash('sha256').update(token).digest('hex');
 }

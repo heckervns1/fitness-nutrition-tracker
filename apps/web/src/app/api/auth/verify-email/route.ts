@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { attachSession, createSession, toPublicUser } from '@/lib/auth';
 import { consumeRateLimit, createRateLimitKey, verifyEmailWithToken } from '@/lib/auth-security';
-import { jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
+import { clientIp, jsonError, preflight, readJson, requestOriginIsAllowed, withCors } from '@/lib/http';
 import { logError, logEvent } from '@/lib/logging';
 
 export function OPTIONS(request: Request) { return preflight(request); }
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     const parsed = verifyEmailRequestSchema.safeParse(await readJson(request, 8_192));
     if (!parsed.success) return jsonError(request, 'Liên kết xác minh không hợp lệ.', 400);
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+    const ip = clientIp(request);
     const rateKey = createRateLimitKey('email-verify-token', `${ip}:${parsed.data.token}`);
     const limit = await consumeRateLimit({ key: rateKey, scope: 'email-verify-token', limit: 8, windowMs: 15 * 60 * 1000 });
     if (!limit.allowed) {

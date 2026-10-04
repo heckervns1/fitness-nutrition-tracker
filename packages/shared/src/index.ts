@@ -8,3 +8,5 @@ export * from './domain/onboarding';
 export * from './domain/recommendations';
 export * from './domain/adaptive-nutrition';
 export * from './domain/weekly-checkin';
+export * from './domain/number-input';
+export * from './domain/fitness-sync';

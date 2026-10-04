@@ -116,7 +116,11 @@ export const fitnessDataSnapshotSchema = z.object({
   workoutExerciseOverrides: z.record(z.string().max(300), exercisePlanSchema),
   adaptiveNutrition: adaptiveNutritionSchema.optional(),
   weeklyCheckins: z.array(weeklyCheckinSchema).max(104).optional(),
+  // Id da xoa tren thiet bi nay. Can de lan merge sau xung dot k "hoi sinh" ban ghi da xoa.
+  deletedIds: z.array(z.string().min(1).max(480)).max(5_000).optional(),
 });
+
+export type FitnessDataSnapshot = z.infer<typeof fitnessDataSnapshotSchema>;
 
 export const userDataUpdateSchema = z
   .object({

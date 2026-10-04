@@ -44,6 +44,8 @@ export const onboardingProfileSchema = z.object({
   focusMuscleGroups: z.array(trainingMuscleGroupSchema).max(2).default([]),
   focusVolumeStrategy: focusVolumeStrategySchema.default('redistribute'),
   completedAt: z.string().datetime(),
+  // Lan sua gan nhat; dung de chon ban moi hon khi 2 thiet bi cung sua ho so.
+  updatedAt: z.string().datetime().optional(),
 });
 
 export type TrainingGoal = z.infer<typeof trainingGoalSchema>;

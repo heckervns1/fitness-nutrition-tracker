@@ -1,22 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 
+import { getDatabase } from '@fittrack/database';
 import type { ExerciseRequestDto } from '@fittrack/shared';
 import sharp from 'sharp';
 
-export const MAX_EXERCISE_PHOTO_BYTES = 6 * 1024 * 1024;
+// Vercel Functions gioi han body request 4.5 MB nen giu anh goc <= 4 MB (app da nen truoc khi gui).
+export const MAX_EXERCISE_PHOTO_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 40_000_000;
 const STORAGE_KEY_PATTERN = /^[0-9a-f-]{36}\.webp$/;
-
-function uploadDirectory() {
-  if (process.env.EXERCISE_UPLOAD_DIR) {
-    if (!path.isAbsolute(process.env.EXERCISE_UPLOAD_DIR)) throw new Error('EXERCISE_UPLOAD_DIR_MUST_BE_ABSOLUTE');
-    return process.env.EXERCISE_UPLOAD_DIR;
-  }
-  // Local prototype dung /tmp; production phai set storage tuyet doi va ben vung.
-  return '/tmp/fittrack-exercise-requests';
-}
 
 export type StoredExercisePhoto = {
   storageKey: string;
@@ -39,8 +30,9 @@ export async function storeExercisePhoto(file: File): Promise<StoredExercisePhot
       .webp({ quality: 82 })
       .toBuffer({ resolveWithObject: true });
     const storageKey = `${randomUUID()}.webp`;
-    await mkdir(uploadDirectory(), { recursive: true });
-    await writeFile(path.join(/*turbopackIgnore: true*/ uploadDirectory(), storageKey), output.data, { flag: 'wx' });
+    await getDatabase().exerciseRequestPhoto.create({
+      data: { storageKey, data: new Uint8Array(output.data), mimeType: 'image/webp', byteSize: output.data.byteLength },
+    });
     return { storageKey, mimeType: 'image/webp', width: output.info.width, height: output.info.height };
   } catch (error) {
     if (error instanceof Error && (error.message === 'PHOTO_TYPE' || error.message === 'PHOTO_SIZE')) throw error;
@@ -50,12 +42,15 @@ export async function storeExercisePhoto(file: File): Promise<StoredExercisePhot
 
 export async function deleteExercisePhoto(storageKey: string) {
   if (!STORAGE_KEY_PATTERN.test(storageKey)) return;
-  await unlink(path.join(/*turbopackIgnore: true*/ uploadDirectory(), storageKey)).catch(() => undefined);
+  await getDatabase().exerciseRequestPhoto.deleteMany({ where: { storageKey } });
 }
 
-export async function readExercisePhoto(storageKey: string) {
+export async function readExercisePhoto(storageKey: string): Promise<Buffer> {
   if (!STORAGE_KEY_PATTERN.test(storageKey)) throw new Error('PHOTO_KEY');
-  return readFile(path.join(/*turbopackIgnore: true*/ uploadDirectory(), storageKey));
+  // Anh upload truoc ban nay (luu o /tmp tren may dev) k con doc duoc; production chua tung dung kieu cu.
+  const stored = await getDatabase().exerciseRequestPhoto.findUnique({ where: { storageKey }, select: { data: true } });
+  if (!stored) throw new Error('PHOTO_NOT_FOUND');
+  return Buffer.from(stored.data);
 }
 
 type RequestRecord = {

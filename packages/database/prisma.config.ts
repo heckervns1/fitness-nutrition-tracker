@@ -8,6 +8,7 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Migrate can ket noi truc tiep (Neon: DIRECT_URL k qua pgbouncer); runtime van dung DATABASE_URL.
+    url: process.env.DIRECT_URL || env('DATABASE_URL'),
   },
 });

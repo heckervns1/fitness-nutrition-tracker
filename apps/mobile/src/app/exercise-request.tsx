@@ -8,7 +8,7 @@ import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'reac
 import { InfoCard, PrimaryButton, Screen, SecondaryButton, sharedStyles } from '@/components/ui';
 import { ApiError, apiRequest } from '@/features/auth/api-client';
 
-const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // Vercel gioi han body 4.5 MB
 const statusLabels: Record<ExerciseRequestStatus, string> = {
   PENDING: 'Chờ xem',
   REVIEWING: 'Đang nghiên cứu',
@@ -38,7 +38,7 @@ export default function ExerciseRequestScreen() {
 
   const acceptAsset = (asset: ImagePicker.ImagePickerAsset) => {
     if (asset.fileSize && asset.fileSize > MAX_PHOTO_BYTES) {
-      Alert.alert('Ảnh quá lớn', 'Hãy chọn ảnh không quá 6 MB.');
+      Alert.alert('Ảnh quá lớn', 'Hãy chọn ảnh không quá 4 MB.');
       return;
     }
     setPhoto(asset);
@@ -53,7 +53,7 @@ export default function ExerciseRequestScreen() {
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ['images'],
       allowsEditing: false,
-      quality: 0.8,
+      quality: 0.6,
       cameraType: ImagePicker.CameraType.back,
     });
     if (!result.canceled) acceptAsset(result.assets[0]);
@@ -63,7 +63,7 @@ export default function ExerciseRequestScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: false,
-      quality: 0.8,
+      quality: 0.6,
     });
     if (!result.canceled) acceptAsset(result.assets[0]);
   };

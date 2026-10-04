@@ -1,0 +1,5 @@
+# Ban web cua app mobile duoc copy vao day luc build deploy (scripts/copy-mobile-web.mjs).
+/_expo/
+/assets/
+/(app)/
+/*.html

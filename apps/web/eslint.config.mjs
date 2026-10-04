@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ban build Expo web duoc copy vao public/ khi deploy.
+    "public/_expo/**",
+    "public/assets/**",
   ]),
 ]);
 

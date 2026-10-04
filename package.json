@@ -14,7 +14,8 @@
     "dev": "turbo run dev",
     "lint": "turbo run lint",
     "test": "turbo run test",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "build:deploy": "pnpm --filter @fittrack/database db:generate && pnpm --filter @fittrack/database db:migrate:deploy && EXPO_PUBLIC_API_URL=same-origin pnpm --filter @fittrack/mobile build && node apps/web/scripts/copy-mobile-web.mjs && pnpm --filter @fittrack/web build"
   },
   "devDependencies": {
     "turbo": "2.10.5",

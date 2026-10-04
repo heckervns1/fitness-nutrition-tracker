@@ -1,36 +1,75 @@
+import nodemailer from 'nodemailer';
+
 type PasswordResetEmail = { to: string; token: string; expiresAt: Date };
 type EmailVerificationEmail = { to: string; token: string; expiresAt: Date };
 type ExerciseRequestAdminEmail = { to: string; requestId: string; exerciseName: string; machineName?: string | null };
 
+// Vercel tu dat VERCEL_PROJECT_PRODUCTION_URL (k co https://); dung lam mac dinh neu chua set PUBLIC_APP_URL.
+function publicAppUrl() {
+  if (process.env.PUBLIC_APP_URL) return process.env.PUBLIC_APP_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return 'http://127.0.0.1:8081';
+}
+
 export function passwordResetUrl(token: string) {
-  const base = process.env.PUBLIC_APP_URL ?? 'http://127.0.0.1:8081';
+  const base = publicAppUrl();
   return `${base.replace(/\/$/, '')}/forgot-password?token=${encodeURIComponent(token)}`;
 }
 
 export function emailVerificationUrl(token: string) {
-  const base = process.env.PUBLIC_APP_URL ?? 'http://127.0.0.1:8081';
+  const base = publicAppUrl();
   return `${base.replace(/\/$/, '')}/verify-email?token=${encodeURIComponent(token)}`;
 }
 
 export function exerciseRequestAdminUrl() {
-  const base = process.env.ADMIN_APP_URL ?? 'http://localhost:3000';
+  const base = process.env.ADMIN_APP_URL ?? (process.env.PUBLIC_APP_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL ? publicAppUrl() : 'http://localhost:3000');
   return `${base.replace(/\/$/, '')}/admin/exercise-requests`;
 }
 
-async function deliverEmail(input: { to: string; subject: string; text: string }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM;
-  if (!apiKey || !from) {
-    if (process.env.NODE_ENV === 'production') throw new Error('AUTH_EMAIL_NOT_CONFIGURED');
-    return false;
+type OutgoingEmail = { to: string; subject: string; text: string };
+
+let smtpTransport: ReturnType<typeof nodemailer.createTransport> | null = null;
+
+// SMTP (vd Gmail + App Password) gui duoc toi moi dia chi ma k can domain rieng -> hop cho demo/do an.
+// SMTP_URL vi du: smtps://ban%40gmail.com:app-password@smtp.gmail.com:465
+function getSmtpTransport() {
+  if (smtpTransport) return smtpTransport;
+  const url = process.env.SMTP_URL;
+  if (url) {
+    smtpTransport = nodemailer.createTransport(url);
+    return smtpTransport;
   }
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [input.to], subject: input.subject, text: input.text }),
+  const host = process.env.SMTP_HOST;
+  if (!host) return null;
+  const port = Number(process.env.SMTP_PORT ?? 465);
+  smtpTransport = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS ?? '' } : undefined,
   });
-  if (!response.ok) throw new Error(`AUTH_EMAIL_SEND_FAILED_${response.status}`);
-  return true;
+  return smtpTransport;
+}
+
+async function deliverEmail(input: OutgoingEmail) {
+  const from = process.env.AUTH_EMAIL_FROM ?? process.env.SMTP_USER;
+  const apiKey = process.env.RESEND_API_KEY;
+  if (apiKey && from) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to: [input.to], subject: input.subject, text: input.text }),
+    });
+    if (!response.ok) throw new Error(`AUTH_EMAIL_SEND_FAILED_${response.status}`);
+    return true;
+  }
+  const transport = getSmtpTransport();
+  if (transport && from) {
+    await transport.sendMail({ from, to: input.to, subject: input.subject, text: input.text });
+    return true;
+  }
+  if (process.env.NODE_ENV === 'production') throw new Error('AUTH_EMAIL_NOT_CONFIGURED');
+  return false;
 }
 
 export async function sendPasswordResetEmail(input: PasswordResetEmail) {

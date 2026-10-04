@@ -202,7 +202,7 @@ export default function OnboardingScreen() {
 
     {step === 5 ? <View style={styles.options}>
       <Text style={sharedStyles.subtitle}>Chỉ tick đúng thiết bị bạn thực sự có. Generator sẽ không đưa bài cần máy chưa chọn.</Text>
-      <Image source={require('../../assets/images/training/equipment-guide.png')} resizeMode="cover" style={styles.equipmentGuide}/>
+      <Image source={require('../../assets/images/training/equipment-guide.jpg')} resizeMode="cover" style={styles.equipmentGuide}/>
       <Text style={styles.imageCaption}>Ảnh minh họa để nhận diện nhóm thiết bị phổ biến; hãy tick theo máy thực tế tại phòng tập.</Text>
       {equipmentGroups.map((group) => <InfoCard key={group.title}><Text style={sharedStyles.sectionTitle}>{group.title}</Text><View style={sharedStyles.row}>{group.items.map((item) => <Pill key={item.id} label={item.label} selected={draft.equipmentIds.includes(item.id)} onPress={() => toggleEquipment(item.id)} />)}</View></InfoCard>)}
       {draft.goal === 'fat_loss' ? <><Text style={sharedStyles.sectionTitle}>Bạn muốn ghép cardio nào?</Text>{cardioChoices.map((item) => <ChoiceCard key={item.value} {...item} selected={draft.cardioPreference === item.value} onPress={() => updateDraft({ cardioPreference: item.value })} />)}</> : null}

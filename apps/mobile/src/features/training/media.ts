@@ -12,326 +12,326 @@ type ExerciseMedia = {
 
 const exactMedia: Record<string, Omit<ExerciseMedia, 'cue'>> = {
   'Bench Press': {
-    image: require('../../../assets/images/training/push-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/push-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Bench Press',
     guideUrl: 'https://www.acefitness.org/resources/everyone/exercise-library/5/chest-press/',
     guideLabel: 'Hướng dẫn Bench Press · ACE',
   },
   'Back Squat': {
-    image: require('../../../assets/images/training/lower-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/lower-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Back Squat',
   },
   'Seated Cable Row': {
-    image: require('../../../assets/images/training/pull-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/pull-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Seated Cable Row',
     guideUrl: 'https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/',
     guideLabel: 'Hướng dẫn Seated Row · ACE',
   },
   'Lat Pulldown': {
-    image: require('../../../assets/images/training/lat-pulldown-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/lat-pulldown-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Lat Pulldown',
     guideUrl: 'https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/',
     guideLabel: 'Hướng dẫn Lat Pulldown · ACE',
   },
   'Machine Shoulder Press': {
-    image: require('../../../assets/images/training/machine-shoulder-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/machine-shoulder-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Machine Shoulder Press',
     guideUrl: 'https://www.acefitness.org/resources/everyone/exercise-library/186/seated-shoulder-press/',
     guideLabel: 'Hướng dẫn Shoulder Press · ACE',
   },
   'Cable Lateral Raise': {
-    image: require('../../../assets/images/training/cable-lateral-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-lateral-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Cable Lateral Raise',
   },
   'Incline Dumbbell Curl': {
-    image: require('../../../assets/images/training/incline-dumbbell-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/incline-dumbbell-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Incline Dumbbell Curl',
   },
   'Romanian Deadlift': {
-    image: require('../../../assets/images/training/romanian-deadlift-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/romanian-deadlift-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và cuối biên độ của Romanian Deadlift với thanh đòn',
   },
   'Seated Leg Curl': {
-    image: require('../../../assets/images/training/seated-leg-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/seated-leg-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí duỗi và gập gối trên máy Seated Leg Curl',
   },
   'Leg Extension': {
-    image: require('../../../assets/images/training/leg-extension-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/leg-extension-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí gập và duỗi gối trên máy Leg Extension',
   },
   'Standing Calf Raise': {
-    image: require('../../../assets/images/training/standing-calf-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/standing-calf-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí hạ và nâng gót trên máy Standing Calf Raise',
   },
   'Cable Pallof Press': {
-    image: require('../../../assets/images/training/cable-pallof-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-pallof-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí giữ tay trước ngực và đẩy tay ra của Cable Pallof Press',
   },
   'Machine Chest Press': {
-    image: require('../../../assets/images/training/machine-chest-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/machine-chest-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt đầu và kết thúc của Machine Chest Press',
   },
   'One-arm Dumbbell Row': {
-    image: require('../../../assets/images/training/one-arm-dumbbell-row-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/one-arm-dumbbell-row-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí hạ và kéo tạ của One-arm Dumbbell Row có ghế hỗ trợ',
   },
   'Pull-up / Assisted Pull-up': {
-    image: require('../../../assets/images/training/assisted-pull-up-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/assisted-pull-up-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí treo và kéo người lên của Assisted Pull-up với dây hỗ trợ',
   },
   'Dumbbell Overhead Press': {
-    image: require('../../../assets/images/training/dumbbell-overhead-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-overhead-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí tạ ngang vai và đẩy tạ qua đầu của Dumbbell Overhead Press',
   },
   'Barbell Hip Thrust': {
-    image: require('../../../assets/images/training/barbell-hip-thrust-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/barbell-hip-thrust-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí hạ và duỗi hông của Barbell Hip Thrust với lưng trên tựa ghế',
   },
   'Cable Fly': {
-    image: require('../../../assets/images/training/cable-fly-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-fly-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí mở và khép tay của Cable Fly giữa hai trụ cáp',
   },
   'Dumbbell Fly': {
-    image: require('../../../assets/images/training/dumbbell-fly-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-fly-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí khép và mở tay của Dumbbell Fly trên ghế phẳng',
   },
   'Overhead Cable Triceps Extension': {
-    image: require('../../../assets/images/training/overhead-cable-triceps-extension-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/overhead-cable-triceps-extension-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí gập và duỗi khuỷu của Overhead Cable Triceps Extension',
   },
   'Cable Reverse Fly': {
-    image: require('../../../assets/images/training/cable-reverse-fly-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-reverse-fly-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí bắt chéo và mở tay của Cable Reverse Fly giữa hai trụ cáp',
   },
   'Leg Press': {
-    image: require('../../../assets/images/training/leg-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/leg-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí hạ và đẩy bàn trượt của máy Leg Press 45 độ',
   },
   'Cable Curl': {
-    image: require('../../../assets/images/training/cable-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí duỗi và gập khuỷu của Cable Curl với thanh thẳng',
   },
   'Dumbbell Overhead Triceps Extension': {
-    image: require('../../../assets/images/training/dumbbell-overhead-triceps-extension-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-overhead-triceps-extension-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí hạ và nâng một tạ của Dumbbell Overhead Triceps Extension',
   },
 };
 
 const generatedMedia: Record<string, Omit<ExerciseMedia, 'cue'>> = {
   'Goblet Squat': {
-    image: require('../../../assets/images/training/goblet-squat-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/goblet-squat-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Goblet Squat',
   },
   'Tempo Bodyweight Squat': {
-    image: require('../../../assets/images/training/tempo-bodyweight-squat-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/tempo-bodyweight-squat-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Tempo Bodyweight Squat',
   },
   'Bulgarian Split Squat': {
-    image: require('../../../assets/images/training/bulgarian-split-squat-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/bulgarian-split-squat-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Bulgarian Split Squat',
   },
   'Dumbbell Romanian Deadlift': {
-    image: require('../../../assets/images/training/dumbbell-romanian-deadlift-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-romanian-deadlift-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Romanian Deadlift',
   },
   'Cable Pull-through': {
-    image: require('../../../assets/images/training/cable-pull-through-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-pull-through-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Cable Pull-through',
   },
   'Single-leg Glute Bridge': {
-    image: require('../../../assets/images/training/single-leg-glute-bridge-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/single-leg-glute-bridge-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Single-leg Glute Bridge',
   },
   'Barbell Good Morning': {
-    image: require('../../../assets/images/training/barbell-good-morning-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/barbell-good-morning-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Barbell Good Morning',
   },
   'Dumbbell Hip Thrust': {
-    image: require('../../../assets/images/training/dumbbell-hip-thrust-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-hip-thrust-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Hip Thrust',
   },
   'Single-leg Hip Thrust': {
-    image: require('../../../assets/images/training/single-leg-hip-thrust-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/single-leg-hip-thrust-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Single-leg Hip Thrust',
   },
   'Frog Pump': {
-    image: require('../../../assets/images/training/frog-pump-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/frog-pump-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Frog Pump',
   },
   'Dumbbell Bench Press': {
-    image: require('../../../assets/images/training/dumbbell-bench-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-bench-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Bench Press',
   },
   'Push-up': {
-    image: require('../../../assets/images/training/push-up-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/push-up-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Push-up',
   },
   'Incline Dumbbell Press': {
-    image: require('../../../assets/images/training/incline-dumbbell-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/incline-dumbbell-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Incline Dumbbell Press',
   },
   'Dumbbell Floor Press': {
-    image: require('../../../assets/images/training/dumbbell-floor-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-floor-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Floor Press',
   },
   'Barbell Overhead Press': {
-    image: require('../../../assets/images/training/barbell-overhead-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/barbell-overhead-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Barbell Overhead Press',
   },
   'Pike Push-up': {
-    image: require('../../../assets/images/training/pike-push-up-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/pike-push-up-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Pike Push-up',
   },
   'Arnold Press': {
-    image: require('../../../assets/images/training/arnold-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/arnold-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Arnold Press',
   },
   'Band Overhead Press': {
-    image: require('../../../assets/images/training/band-overhead-press-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-overhead-press-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Overhead Press',
   },
   'Cable Lat Pulldown': {
-    image: require('../../../assets/images/training/cable-lat-pulldown-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-lat-pulldown-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Cable Lat Pulldown',
   },
   'Prone Lat Sweep': {
-    image: require('../../../assets/images/training/prone-lat-sweep-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/prone-lat-sweep-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Prone Lat Sweep',
   },
   'Chin-up / Assisted Chin-up': {
-    image: require('../../../assets/images/training/assisted-chin-up-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/assisted-chin-up-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Chin-up / Assisted Chin-up',
   },
   'Band Lat Pulldown': {
-    image: require('../../../assets/images/training/band-lat-pulldown-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-lat-pulldown-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Lat Pulldown',
   },
   'Cable Row': {
-    image: require('../../../assets/images/training/cable-row-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-row-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Cable Row',
   },
   'Prone W Raise': {
-    image: require('../../../assets/images/training/prone-w-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/prone-w-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Prone W Raise',
   },
   'Chest-supported Dumbbell Row': {
-    image: require('../../../assets/images/training/chest-supported-dumbbell-row-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/chest-supported-dumbbell-row-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Chest-supported Dumbbell Row',
   },
   'Barbell Bent-over Row': {
-    image: require('../../../assets/images/training/barbell-bent-over-row-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/barbell-bent-over-row-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Barbell Bent-over Row',
   },
   'Band Row': {
-    image: require('../../../assets/images/training/band-row-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-row-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Row',
   },
   'Push-up dài biên độ': {
-    image: require('../../../assets/images/training/deficit-push-up-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/deficit-push-up-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Push-up dài biên độ',
   },
   'Band Chest Fly': {
-    image: require('../../../assets/images/training/band-chest-fly-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-chest-fly-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Chest Fly',
   },
   'Dumbbell Lateral Raise': {
-    image: require('../../../assets/images/training/dumbbell-lateral-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-lateral-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Lateral Raise',
   },
   'Wall Lateral Raise Isometric': {
-    image: require('../../../assets/images/training/wall-lateral-raise-isometric-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/wall-lateral-raise-isometric-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Wall Lateral Raise Isometric',
   },
   'Lean-away Dumbbell Lateral Raise': {
-    image: require('../../../assets/images/training/lean-away-dumbbell-lateral-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/lean-away-dumbbell-lateral-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Lean-away Dumbbell Lateral Raise',
   },
   'Dumbbell Reverse Fly': {
-    image: require('../../../assets/images/training/dumbbell-reverse-fly-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-reverse-fly-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Reverse Fly',
   },
   'Prone Reverse Fly': {
-    image: require('../../../assets/images/training/prone-reverse-fly-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/prone-reverse-fly-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Prone Reverse Fly',
   },
   'Band Face Pull': {
-    image: require('../../../assets/images/training/band-face-pull-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-face-pull-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Face Pull',
   },
   'Band Curl': {
-    image: require('../../../assets/images/training/band-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Curl',
   },
   'Self-resisted Curl': {
-    image: require('../../../assets/images/training/self-resisted-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/self-resisted-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Self-resisted Curl',
   },
   'Dumbbell Hammer Curl': {
-    image: require('../../../assets/images/training/dumbbell-hammer-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-hammer-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Hammer Curl',
   },
   'Barbell Curl': {
-    image: require('../../../assets/images/training/barbell-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/barbell-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Barbell Curl',
   },
   'Band Overhead Triceps Extension': {
-    image: require('../../../assets/images/training/band-overhead-triceps-extension-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-overhead-triceps-extension-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Overhead Triceps Extension',
   },
   'Close-grip Push-up': {
-    image: require('../../../assets/images/training/close-grip-push-up-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/close-grip-push-up-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Close-grip Push-up',
   },
   'Cable Triceps Pushdown': {
-    image: require('../../../assets/images/training/cable-triceps-pushdown-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/cable-triceps-pushdown-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Cable Triceps Pushdown',
   },
   'Dumbbell Skull Crusher': {
-    image: require('../../../assets/images/training/dumbbell-skull-crusher-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-skull-crusher-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Skull Crusher',
   },
   'Front-foot Elevated Split Squat': {
-    image: require('../../../assets/images/training/front-foot-elevated-split-squat-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/front-foot-elevated-split-squat-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Front-foot Elevated Split Squat',
   },
   'Reverse Lunge': {
-    image: require('../../../assets/images/training/reverse-lunge-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/reverse-lunge-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Reverse Lunge',
   },
   'Band Leg Curl': {
-    image: require('../../../assets/images/training/band-leg-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/band-leg-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Band Leg Curl',
   },
   'Sliding Leg Curl': {
-    image: require('../../../assets/images/training/sliding-leg-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/sliding-leg-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Sliding Leg Curl',
   },
   'Nordic Hamstring Curl': {
-    image: require('../../../assets/images/training/nordic-hamstring-curl-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/nordic-hamstring-curl-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Nordic Hamstring Curl',
   },
   'Dumbbell Standing Calf Raise': {
-    image: require('../../../assets/images/training/dumbbell-standing-calf-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dumbbell-standing-calf-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dumbbell Standing Calf Raise',
   },
   'Single-leg Standing Calf Raise': {
-    image: require('../../../assets/images/training/single-leg-standing-calf-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/single-leg-standing-calf-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Single-leg Standing Calf Raise',
   },
   'Seated Dumbbell Calf Raise': {
-    image: require('../../../assets/images/training/seated-dumbbell-calf-raise-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/seated-dumbbell-calf-raise-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Seated Dumbbell Calf Raise',
   },
   'Weighted Dead Bug': {
-    image: require('../../../assets/images/training/weighted-dead-bug-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/weighted-dead-bug-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Weighted Dead Bug',
   },
   'Dead Bug': {
-    image: require('../../../assets/images/training/dead-bug-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/dead-bug-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Dead Bug',
   },
   'Side Plank': {
-    image: require('../../../assets/images/training/side-plank-guide.png') as ImageSourcePropType,
+    image: require('../../../assets/images/training/side-plank-guide.jpg') as ImageSourcePropType,
     imageAlt: 'Hai vị trí kỹ thuật của Side Plank',
   },
 };

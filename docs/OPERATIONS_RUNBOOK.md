@@ -3,7 +3,8 @@
 ## Cấu hình auth/email production
 
 - `PUBLIC_APP_URL` phải là origin HTTPS cố định của production; không dựng reset link từ `Host` header của request.
-- Cấu hình `RESEND_API_KEY` và `AUTH_EMAIL_FROM` bằng secret manager. Không commit secret và không ghi reset token vào log.
+- Email: cấu hình `RESEND_API_KEY` + `AUTH_EMAIL_FROM` (cần tên miền đã xác minh) hoặc `SMTP_URL` + `AUTH_EMAIL_FROM` (ví dụ Gmail App Password, tối đa 500 người nhận/ngày). Có cả hai thì Resend được ưu tiên. Lưu bằng biến môi trường bí mật của Vercel; không commit secret và không ghi reset token vào log.
+- Khi chạy trên Vercel, `PUBLIC_APP_URL` có thể bỏ trống: link trong email dùng `VERCEL_PROJECT_PRODUCTION_URL`. Hướng dẫn đầy đủ: `docs/DEPLOYMENT.md`.
 - Không đặt `AUTH_DEV_EXPOSE_TOKENS=true` ngoài local development. Production phải fail delivery rõ trong log nếu email provider chưa được cấu hình.
 - Theo dõi các event auth JSON theo `requestId`, nhất là `auth.login.rate_limited`, `auth.password_reset.requested`, lỗi delivery và đột biến 4xx/5xx.
 - Đặt scheduled cleanup cho reset token, email-verification token đã hết hạn/đã dùng và rate-limit window cũ; đây là housekeeping, không thay thế expiry check trong transaction.

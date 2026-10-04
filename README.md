@@ -6,7 +6,11 @@
 
 Local MVP đã dùng được cho các luồng: đăng ký và xác minh email, đăng nhập có consent, quên/đặt lại mật khẩu bằng liên kết dùng một lần, onboarding, tính mục tiêu calories/macro, ghi bữa và quét mã vạch, sinh/đổi lịch tập, live workout, lịch sử, cân nặng, hiệu chỉnh dinh dưỡng theo trung bình tuần, gửi đề xuất bài tập, đồng bộ có conflict protection, xuất dữ liệu và xóa tài khoản.
 
-Đây **chưa phải bản production**. Các blocker phát hành được ghi thẳng trong [báo cáo audit 2026-07-31](docs/PROJECT_AUDIT_2026-07-31.md) và [checklist triển khai](docs/IMPLEMENTATION_CHECKLIST.md).
+Đây **chưa phải bản production**. Các blocker phát hành được ghi thẳng trong [báo cáo audit 2026-07-31](docs/PROJECT_AUDIT_2026-07-31.md), [đánh giá 2026-10-04](docs/PROJECT_REVIEW_2026-10-04.md) và [checklist triển khai](docs/IMPLEMENTATION_CHECKLIST.md).
+
+Bản web có thể deploy miễn phí (Vercel + Neon + Gmail SMTP) để người khác dùng thử: xem [hướng dẫn deploy](docs/DEPLOYMENT.md).
+
+> Không đặt thư mục dự án trong Documents/Desktop đang đồng bộ iCloud: iCloud tạo file trùng kiểu `abc 2.ts` (từng biến thành một tab thừa trong app) và đẩy file lên mây làm git, tar, Metro đọc lỗi.
 
 ## Chạy local
 
@@ -48,3 +52,5 @@ pnpm build
 - [Privacy draft](docs/PRIVACY_POLICY_DRAFT.md)
 - [Medical/terms draft](docs/TERMS_AND_MEDICAL_DISCLAIMER_DRAFT.md)
 - [Operations runbook](docs/OPERATIONS_RUNBOOK.md)
+- [Hướng dẫn deploy](docs/DEPLOYMENT.md)
+- [Đánh giá và sửa lỗi 2026-10-04](docs/PROJECT_REVIEW_2026-10-04.md)

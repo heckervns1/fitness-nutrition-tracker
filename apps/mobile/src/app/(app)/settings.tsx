@@ -76,7 +76,7 @@ export default function SettingsScreen() {
     </InfoCard>
     <InfoCard style={styles.card}>
       <Text style={styles.heading}>Dữ liệu của bạn</Text>
-      <Text style={sharedStyles.body}>Bản xuất gồm hồ sơ, cân nặng, dinh dưỡng, lịch tập, đồng thuận và các đề xuất bài tập; không gồm mật khẩu hay token phiên.</Text>
+      <Text style={sharedStyles.body}>Bản xuất gồm hồ sơ, cân nặng, dinh dưỡng, lịch tập, đồng thuận và các đề xuất bài tập; không gồm mật khẩu.</Text>
       <PrimaryButton label={busy ? 'Đang xử lý...' : 'Xuất dữ liệu JSON'} disabled={busy} onPress={exportData}/>
     </InfoCard>
     <InfoCard style={styles.card}>

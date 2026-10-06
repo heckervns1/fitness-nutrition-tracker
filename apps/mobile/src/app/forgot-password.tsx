@@ -55,7 +55,7 @@ export default function ForgotPasswordScreen() {
       <View style={styles.hero}>
         <Text style={sharedStyles.eyebrow}>BẢO MẬT TÀI KHOẢN</Text>
         <Text style={sharedStyles.title}>{token ? 'Đặt mật khẩu mới' : 'Quên mật khẩu'}</Text>
-        <Text style={sharedStyles.subtitle}>{token ? 'Liên kết chỉ dùng được một lần. Sau khi đổi, mọi phiên đăng nhập cũ sẽ bị thu hồi.' : 'Nhập email tài khoản. Phản hồi luôn giống nhau để không làm lộ email nào đã đăng ký.'}</Text>
+        <Text style={sharedStyles.subtitle}>{token ? 'Liên kết chỉ dùng được một lần. Sau khi đổi, mọi phiên đăng nhập cũ sẽ bị thu hồi.' : 'Nhập email tài khoản, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.'}</Text>
       </View>
       <InfoCard style={styles.form}>
         {!token ? <>

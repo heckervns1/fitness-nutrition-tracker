@@ -55,8 +55,8 @@ export default function VerifyEmailScreen() {
         <Text style={sharedStyles.eyebrow}>BẢO MẬT TÀI KHOẢN</Text>
         <Text style={sharedStyles.title}>Xác minh email</Text>
         <Text style={sharedStyles.subtitle}>{token
-          ? 'Liên kết chỉ dùng một lần. Xác minh xong, app mới tạo phiên đăng nhập và bắt đầu onboarding.'
-          : 'Mở liên kết trong email hoặc yêu cầu gửi lại. Phản hồi luôn giống nhau để không làm lộ tài khoản.'}</Text>
+          ? 'Bấm nút bên dưới để xác minh email và bắt đầu dùng app.'
+          : 'Mở liên kết trong email chúng tôi vừa gửi (xem cả mục Spam), hoặc yêu cầu gửi lại.'}</Text>
       </View>
       <InfoCard style={styles.form}>
         {token ? <>

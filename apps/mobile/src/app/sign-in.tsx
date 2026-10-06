@@ -54,7 +54,7 @@ export default function SignInScreen() {
       <View style={styles.hero}>
         <Text style={styles.brand}>FITTRACK VN</Text>
         <Text style={sharedStyles.title}>{mode === 'login' ? 'Chào bạn quay lại' : 'Tạo tài khoản của bạn'}</Text>
-        <Text style={sharedStyles.subtitle}>Kế hoạch, bữa ăn, buổi tập và cân nặng được tách riêng theo tài khoản và đồng bộ với PostgreSQL.</Text>
+        <Text style={sharedStyles.subtitle}>Theo dõi bữa ăn, buổi tập và cân nặng ở một nơi, dùng được trên mọi thiết bị.</Text>
       </View>
       <InfoCard style={styles.form}>
         <Text style={styles.label}>EMAIL</Text>
@@ -71,7 +71,6 @@ export default function SignInScreen() {
       </InfoCard>
       {mode === 'login' ? <SecondaryButton label="Quên mật khẩu?" onPress={() => router.push('/forgot-password')}/> : null}
       <SecondaryButton label={mode === 'login' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'} onPress={() => { setMode((current) => current === 'login' ? 'register' : 'login'); setError(null); }}/>
-      <Text style={styles.note}>Mật khẩu được băm chậm trên máy chủ; ứng dụng không lưu mật khẩu. Phiên trên iPhone/Android nằm trong vùng lưu trữ bảo mật của thiết bị.</Text>
     </KeyboardAvoidingView>
   </Screen>;
 }
@@ -89,5 +88,4 @@ const styles = StyleSheet.create({
   checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkmark: { color: colors.white, fontWeight: '900' },
   consentText: { flex: 1, color: colors.textMuted, fontSize: 12, lineHeight: 18 },
-  note: { color: colors.textMuted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });

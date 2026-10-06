@@ -10,10 +10,10 @@ import { ApiError, apiRequest } from '@/features/auth/api-client';
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // Vercel gioi han body 4.5 MB
 const statusLabels: Record<ExerciseRequestStatus, string> = {
-  PENDING: 'Chờ xem',
-  REVIEWING: 'Đang nghiên cứu',
+  PENDING: 'Đã gửi',
+  REVIEWING: 'Đang xem xét',
   NEEDS_INFO: 'Cần bổ sung',
-  APPROVED: 'Đã chấp nhận để sàng lọc',
+  APPROVED: 'Đã nhận',
   REJECTED: 'Chưa phù hợp',
 };
 
@@ -114,8 +114,8 @@ export default function ExerciseRequestScreen() {
     <View style={styles.header}>
       <Pressable accessibilityRole="button" onPress={() => router.back()}><Text style={styles.back}>‹ Quay lại</Text></Pressable>
       <Text style={sharedStyles.eyebrow}>ĐỀ XUẤT BÀI TẬP</Text>
-      <Text style={sharedStyles.title}>Gửi máy hoặc bài bạn chưa thấy</Text>
-      <Text style={sharedStyles.subtitle}>Thông tin sẽ vào hàng chờ nghiên cứu. Bài chỉ được thêm vào hệ thống sau khi kiểm tra nhóm cơ, kỹ thuật, rủi ro và nguồn hướng dẫn.</Text>
+      <Text style={sharedStyles.title}>Đề xuất bài tập mới</Text>
+      <Text style={sharedStyles.subtitle}>Chúng tôi sẽ xem xét và thêm bài vào app nếu phù hợp.</Text>
     </View>
 
     <InfoCard style={styles.formCard}>
@@ -126,17 +126,17 @@ export default function ExerciseRequestScreen() {
         {photo ? <><Image source={{ uri: photo.uri }} style={styles.preview} resizeMode="contain" /><Text style={styles.photoMeta}>{photo.fileName ?? 'Ảnh đã chọn'}{photo.fileSize ? ` · ${(photo.fileSize / 1024 / 1024).toFixed(1)} MB` : ''}</Text></> : <View style={styles.emptyPhoto}><Text style={styles.emptyPhotoText}>Chưa có ảnh · không bắt buộc</Text></View>}
         <View style={styles.photoActions}><View style={styles.action}><PrimaryButton label="Chụp ảnh máy" onPress={() => void takePhoto()} /></View><View style={styles.action}><PrimaryButton label="Chọn từ thư viện" onPress={() => void pickPhoto()} /></View></View>
         {photo ? <SecondaryButton label="Bỏ ảnh" onPress={() => setPhoto(null)} /> : null}
-        <Text style={styles.privacy}>Tránh chụp khuôn mặt, thẻ tên, mã QR/serial cá nhân hoặc người xung quanh. Máy chủ sẽ chuẩn hóa ảnh và loại metadata trước khi lưu.</Text>
+        <Text style={styles.privacy}>Chỉ cần chụp máy tập, tránh chụp mặt người.</Text>
       </View>
       <Field label="Video cách tập (nếu có)" value={videoUrl} onChangeText={setVideoUrl} placeholder="https://youtube.com/..." maxLength={2048} autoCapitalize="none" keyboardType="url" />
-      <View style={styles.field}><Text style={styles.label}>Thông tin giúp nghiên cứu</Text><TextInput style={[styles.input, styles.textarea]} value={notes} onChangeText={setNotes} placeholder="Cách setup, hướng chuyển động, mức tạ, cảm giác nhóm cơ…" multiline maxLength={2000} textAlignVertical="top" /><Text style={styles.counter}>{notes.length}/2000</Text></View>
+      <View style={styles.field}><Text style={styles.label}>Ghi chú thêm</Text><TextInput style={[styles.input, styles.textarea]} value={notes} onChangeText={setNotes} placeholder="Cách setup, hướng chuyển động, mức tạ, cảm giác nhóm cơ…" multiline maxLength={2000} textAlignVertical="top" /><Text style={styles.counter}>{notes.length}/2000</Text></View>
       <PrimaryButton label={submitting ? 'Đang gửi…' : 'Gửi đề xuất'} onPress={() => void submit()} disabled={submitting || exerciseName.trim().length < 2} />
       {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
     </InfoCard>
 
     <InfoCard>
-      <Text style={sharedStyles.sectionTitle}>Đề xuất gần đây của bạn</Text>
-      <Text style={sharedStyles.body}>Trạng thái giúp bạn biết đề xuất đang ở đâu; “chấp nhận” chưa đồng nghĩa bài đã được phát hành.</Text>
+      <Text style={sharedStyles.sectionTitle}>Bài bạn đã gửi</Text>
+      <Text style={sharedStyles.body}>Theo dõi trạng thái các bài bạn đã gửi.</Text>
       {requests.length === 0 ? <Text style={styles.emptyHistory}>Bạn chưa gửi đề xuất nào.</Text> : requests.map((item) => <View key={item.id} style={styles.historyRow}><View style={styles.historyCopy}><Text style={styles.historyName}>{item.exerciseName}</Text><Text style={styles.historyMeta}>{new Date(item.submittedAt).toLocaleDateString('vi-VN')} · {item.hasPhoto ? 'Có ảnh' : 'Không ảnh'} · {item.videoUrl ? 'Có video' : 'Không video'}</Text>{item.adminNotes ? <Text style={styles.adminNote}>Phản hồi: {item.adminNotes}</Text> : null}</View><Text style={styles.status}>{statusLabels[item.status]}</Text></View>)}
     </InfoCard>
   </Screen>;

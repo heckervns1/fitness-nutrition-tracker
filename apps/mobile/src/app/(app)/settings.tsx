@@ -10,9 +10,9 @@ import { useOnboarding } from '@/features/onboarding/onboarding-context';
 
 const syncLabels = {
   loading: 'Đang kiểm tra', syncing: 'Đang đồng bộ', synced: 'Đã đồng bộ',
-  offline: 'Chưa kết nối được – dữ liệu vẫn lưu trên máy và sẽ tự gửi khi có mạng',
-  conflict: 'Xung đột lặp lại – app đang giữ dữ liệu trên máy này',
-  error: 'Máy chủ từ chối dữ liệu – hãy xuất dữ liệu và báo lỗi',
+  offline: 'Đang mất mạng, dữ liệu sẽ tự đồng bộ khi có mạng lại',
+  conflict: 'Chưa đồng bộ được, dữ liệu vẫn an toàn trên máy này',
+  error: 'Đồng bộ bị lỗi, hãy xuất dữ liệu để giữ bản sao',
 } as const;
 
 export default function SettingsScreen() {
@@ -67,27 +67,27 @@ export default function SettingsScreen() {
       : onboarding.syncStatus === 'loading' || fitness.syncStatus === 'loading' ? 'loading' : 'synced';
 
   return <Screen>
-    <View><Text style={sharedStyles.eyebrow}>TÀI KHOẢN & QUYỀN RIÊNG TƯ</Text><Text style={sharedStyles.title}>Cài đặt</Text></View>
+    <View><Text style={sharedStyles.eyebrow}>TÀI KHOẢN</Text><Text style={sharedStyles.title}>Cài đặt</Text></View>
     <InfoCard style={styles.card}>
       <Text style={styles.heading}>{user?.email}</Text>
       <Text style={[styles.status, (hasConflict || hasError) && styles.warning]}>{syncLabels[combined]}</Text>
-      <Text style={sharedStyles.body}>{latestSync ? `Lần gần nhất: ${new Date(latestSync).toLocaleString('vi-VN')}` : 'Chưa có lần đồng bộ thành công.'}</Text>
-      {hasConflict ? <Text style={styles.warning}>Hai thiết bị đang sửa cùng lúc. App sẽ tự gộp dữ liệu và thử lại; không cần đăng xuất. Nếu trạng thái này kéo dài, hãy xuất dữ liệu JSON để giữ bản sao.</Text> : null}
+      <Text style={sharedStyles.body}>{latestSync ? `Lần gần nhất: ${new Date(latestSync).toLocaleString('vi-VN')}` : 'Chưa đồng bộ lần nào.'}</Text>
+      {hasConflict ? <Text style={styles.warning}>Bạn đang dùng app trên hai thiết bị cùng lúc. App sẽ tự gộp dữ liệu.</Text> : null}
     </InfoCard>
     <InfoCard style={styles.card}>
       <Text style={styles.heading}>Dữ liệu của bạn</Text>
-      <Text style={sharedStyles.body}>Bản xuất gồm hồ sơ, cân nặng, dinh dưỡng, lịch tập, đồng thuận và các đề xuất bài tập; không gồm mật khẩu.</Text>
-      <PrimaryButton label={busy ? 'Đang xử lý...' : 'Xuất dữ liệu JSON'} disabled={busy} onPress={exportData}/>
+      <Text style={sharedStyles.body}>Tải về toàn bộ dữ liệu của bạn dưới dạng tệp.</Text>
+      <PrimaryButton label={busy ? 'Đang xử lý...' : 'Tải dữ liệu về máy'} disabled={busy} onPress={exportData}/>
     </InfoCard>
     <InfoCard style={styles.card}>
       <Text style={styles.heading}>Lưu ý sức khỏe</Text>
-      <Text style={sharedStyles.body}>FitTrack cung cấp ước tính và nhật ký, không chẩn đoán bệnh. Dừng tập và tìm trợ giúp y tế khi đau ngực, ngất, khó thở bất thường hoặc đau/chấn thương tăng dần. Người mang thai, có bệnh nền, rối loạn ăn uống hoặc đang dùng thuốc nên trao đổi với chuyên gia phù hợp trước khi đổi mạnh chế độ ăn hay tập.</Text>
+      <Text style={sharedStyles.body}>Các con số trong app chỉ là ước tính. Nếu có bệnh nền hoặc đang mang thai, hãy hỏi bác sĩ trước khi thay đổi nhiều về ăn uống hay tập luyện.</Text>
       <Text style={styles.version}>Thông báo quyền riêng tư và lưu ý sức khỏe: v2026-07-31</Text>
     </InfoCard>
     <SecondaryButton label="Đăng xuất" onPress={() => void signOut()}/>
     <InfoCard style={{ ...styles.card, ...styles.dangerCard }}>
       <Text style={styles.dangerTitle}>Xóa tài khoản vĩnh viễn</Text>
-      <Text style={sharedStyles.body}>Thao tác xóa tài khoản, phiên đăng nhập, dữ liệu theo dõi và ảnh đề xuất bài tập. Không thể hoàn tác.</Text>
+      <Text style={sharedStyles.body}>Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu. Không thể hoàn tác.</Text>
       <TextInput accessibilityLabel="Email xác nhận xóa" autoCapitalize="none" value={confirmation} onChangeText={setConfirmation} placeholder={user?.email ?? 'Email tài khoản'} placeholderTextColor={colors.disabled} style={styles.input}/>
       <PrimaryButton label={busy ? 'Đang xử lý...' : 'Xóa tài khoản'} disabled={busy || confirmation.trim().toLowerCase() !== user?.email} onPress={deleteAccount}/>
     </InfoCard>

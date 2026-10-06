@@ -13,7 +13,7 @@ export default function VerifyEmailScreen() {
   const { verifyEmail } = useAuth();
   const [email, setEmail] = useState(typeof params.email === 'string' ? params.email : '');
   const [token, setToken] = useState(typeof params.token === 'string' ? params.token : '');
-  const [message, setMessage] = useState<string | null>(token ? 'Môi trường local đã nạp liên kết kiểm thử. Hãy xác minh để tiếp tục.' : null);
+  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

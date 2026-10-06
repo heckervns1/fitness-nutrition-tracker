@@ -53,7 +53,7 @@ const programNames: Record<string, string> = {
   hybrid: 'Hybrid linh hoạt',
 };
 
-export function getProgramName(programId: string) { return programNames[programId] ?? 'Chương trình cá nhân'; }
+export function getProgramName(programId: string) { return programNames[programId] ?? 'Lịch tập của bạn'; }
 
 type OnboardingDraft = {
   startingWeightKg: number | null;
@@ -116,41 +116,41 @@ export function getProgramOptions(dayCount: number): ProgramOption[] {
         id: 'full-body-balanced',
         name: 'Full Body A/B',
         split: `${dayCount} buổi toàn thân luân phiên`,
-        summary: 'Phủ các nhóm cơ chính mỗi buổi; lựa chọn ưu tiên khi chỉ có một hoặc hai ngày.',
-        equipmentFit: 'Khớp thiết bị đã chọn',
+        summary: 'Mỗi buổi tập đủ các nhóm cơ chính. Hợp khi chỉ tập 1–2 ngày/tuần.',
+        equipmentFit: 'Hợp với thiết bị của bạn',
         recommended: true,
       },
       {
         id: 'upper-lower',
         name: 'Upper / Lower',
         split: `${dayCount} buổi thân trên – thân dưới`,
-        summary: 'Dễ hiểu nhưng mỗi nhóm chỉ được tập trực tiếp một lần nếu chỉ có hai ngày.',
-        equipmentFit: 'Khớp thiết bị đã chọn',
+        summary: 'Một buổi thân trên, một buổi thân dưới.',
+        equipmentFit: 'Hợp với thiết bị của bạn',
       },
     ];
   }
 
   if (dayCount === 3) {
     return [
-      { id: 'full-body-balanced', name: 'Full Body A/B/C', split: '3 buổi toàn thân', summary: 'Phân phối volume đều, mỗi nhóm cơ được kích thích nhiều lần.', equipmentFit: 'Khớp thiết bị đã chọn', recommended: true },
-      { id: 'upper-lower-full', name: 'Upper / Lower / Full', split: 'Thân trên · thân dưới · toàn thân', summary: 'Hai buổi chuyên biệt và một buổi củng cố toàn thân.', equipmentFit: 'Khớp thiết bị đã chọn' },
-      { id: 'ppl', name: 'Push / Pull / Legs', split: 'Đẩy · kéo · chân', summary: 'Rõ nhóm cơ nhưng với ba ngày, mỗi nhóm chỉ có một buổi chính; phù hợp người thích tập trung từng vùng.', equipmentFit: 'Khớp thiết bị đã chọn' },
+      { id: 'full-body-balanced', name: 'Full Body A/B/C', split: '3 buổi toàn thân', summary: 'Mỗi nhóm cơ được tập nhiều lần trong tuần.', equipmentFit: 'Hợp với thiết bị của bạn', recommended: true },
+      { id: 'upper-lower-full', name: 'Upper / Lower / Full', split: 'Thân trên · thân dưới · toàn thân', summary: 'Hai buổi chia vùng và một buổi toàn thân.', equipmentFit: 'Hợp với thiết bị của bạn' },
+      { id: 'ppl', name: 'Push / Pull / Legs', split: 'Đẩy · kéo · chân', summary: 'Mỗi buổi tập trung một vùng cơ.', equipmentFit: 'Hợp với thiết bị của bạn' },
     ];
   }
 
   if (dayCount === 4) {
     return [
-      { id: 'upper-lower', name: 'Upper / Lower ×2', split: 'Upper · Lower · Upper · Lower', summary: 'Mỗi nhóm cơ chính khoảng hai lần/tuần, volume dễ kiểm soát.', equipmentFit: 'Khớp thiết bị đã chọn', recommended: true },
-      { id: 'full-body-focus', name: 'Full Body luân phiên', split: '4 buổi toàn thân có trọng tâm', summary: 'Tần suất cao hơn, volume mỗi buổi thấp hơn.', equipmentFit: 'Khớp thiết bị đã chọn' },
-      { id: 'ppl-full', name: 'PPL + Full Body', split: 'Push · Pull · Legs · Full', summary: 'Giữ ngày chuyên biệt và thêm một lần chạm toàn thân.', equipmentFit: 'Khớp thiết bị đã chọn' },
+      { id: 'upper-lower', name: 'Upper / Lower ×2', split: 'Upper · Lower · Upper · Lower', summary: 'Mỗi nhóm cơ được tập khoảng hai lần/tuần.', equipmentFit: 'Hợp với thiết bị của bạn', recommended: true },
+      { id: 'full-body-focus', name: 'Full Body luân phiên', split: '4 buổi toàn thân có trọng tâm', summary: 'Tập nhiều buổi hơn, mỗi buổi nhẹ hơn.', equipmentFit: 'Hợp với thiết bị của bạn' },
+      { id: 'ppl-full', name: 'PPL + Full Body', split: 'Push · Pull · Legs · Full', summary: 'Các buổi chia vùng cộng thêm một buổi toàn thân.', equipmentFit: 'Hợp với thiết bị của bạn' },
     ];
   }
 
   if (dayCount === 5) {
     return [
-      { id: 'ul-ppl', name: 'Upper / Lower + PPL', split: 'Upper · Lower · Push · Pull · Legs', summary: 'Hybrid năm ngày, phần lớn nhóm cơ được phân phối hai lần/tuần.', equipmentFit: 'Khớp thiết bị đã chọn', recommended: true },
-      { id: 'upper-lower-full', name: 'Upper / Lower + Full', split: 'Luân phiên Upper, Lower và Full Body', summary: 'Ít chia nhỏ hơn, linh hoạt khi tuần có ngày bận.', equipmentFit: 'Khớp thiết bị đã chọn' },
-      { id: 'full-body-focus', name: 'Full Body tần suất cao', split: '5 buổi ngắn có trọng tâm', summary: 'Volume mỗi buổi thấp; cần quản lý hồi phục tốt.', equipmentFit: 'Khớp thiết bị đã chọn' },
+      { id: 'ul-ppl', name: 'Upper / Lower + PPL', split: 'Upper · Lower · Push · Pull · Legs', summary: 'Năm buổi, mỗi nhóm cơ khoảng hai lần/tuần.', equipmentFit: 'Hợp với thiết bị của bạn', recommended: true },
+      { id: 'upper-lower-full', name: 'Upper / Lower + Full', split: 'Luân phiên Upper, Lower và Full Body', summary: 'Linh hoạt khi tuần có ngày bận.', equipmentFit: 'Hợp với thiết bị của bạn' },
+      { id: 'full-body-focus', name: 'Full Body tần suất cao', split: '5 buổi ngắn có trọng tâm', summary: 'Mỗi buổi nhẹ, cần ngủ nghỉ đủ.', equipmentFit: 'Hợp với thiết bị của bạn' },
     ];
   }
 
@@ -159,18 +159,18 @@ export function getProgramOptions(dayCount: number): ProgramOption[] {
       id: 'ppl-x2',
       name: 'Push / Pull / Legs ×2',
       split: 'Push · Pull · Legs lặp hai vòng',
-      summary: 'Mỗi nhóm cơ khoảng hai lần/tuần; khối lượng tuần cao và đòi hỏi hồi phục tốt.',
-      equipmentFit: 'Khớp thiết bị đã chọn',
+      summary: 'Mỗi nhóm cơ hai lần/tuần, khá nặng, cần ngủ nghỉ đủ.',
+      equipmentFit: 'Hợp với thiết bị của bạn',
       recommended: true,
     },
     {
       id: 'upper-lower-x3',
       name: 'Upper / Lower ×3',
       split: 'Upper · Lower luân phiên sáu ngày',
-      summary: 'Tần suất ba lần/nhóm; volume mỗi buổi phải bảo thủ.',
-      equipmentFit: 'Khớp thiết bị đã chọn',
+      summary: 'Mỗi nhóm cơ ba lần/tuần, mỗi buổi nhẹ.',
+      equipmentFit: 'Hợp với thiết bị của bạn',
     },
-    { id: 'full-body-focus', name: 'Full Body xoay trọng tâm', split: '6 buổi toàn thân volume thấp', summary: 'Chỉ hợp khi kinh nghiệm và hồi phục cho phép.', equipmentFit: 'Khớp thiết bị đã chọn' },
+    { id: 'full-body-focus', name: 'Full Body xoay trọng tâm', split: '6 buổi toàn thân nhẹ', summary: 'Dành cho người đã tập lâu.', equipmentFit: 'Hợp với thiết bị của bạn' },
   ];
 }
 

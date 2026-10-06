@@ -53,7 +53,7 @@ export default function SignInScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
       <View style={styles.hero}>
         <Text style={styles.brand}>FITTRACK VN</Text>
-        <Text style={sharedStyles.title}>{mode === 'login' ? 'Chào bạn quay lại' : 'Tạo tài khoản của bạn'}</Text>
+        <Text style={sharedStyles.title}>{mode === 'login' ? 'Mừng bạn quay lại' : 'Tạo tài khoản'}</Text>
         <Text style={sharedStyles.subtitle}>Theo dõi bữa ăn, buổi tập và cân nặng ở một nơi, dùng được trên mọi thiết bị.</Text>
       </View>
       <InfoCard style={styles.form}>

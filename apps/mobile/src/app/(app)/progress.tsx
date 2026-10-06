@@ -87,7 +87,7 @@ export default function ProgressScreen() {
 
   const submitWeeklyCheckin = () => {
     const adherence = parseIntegerInput(nutritionAdherence);
-    if (adherence === null || adherence < 0 || adherence > 100) return setFormError('Mức bám kế hoạch cần là số nguyên từ 0 đến 100.');
+    if (adherence === null || adherence < 0 || adherence > 100) return setFormError('Nhập một số từ 0 đến 100.');
     setFormError(null);
     saveWeeklyCheckin({
       sleepQuality,
@@ -102,12 +102,12 @@ export default function ProgressScreen() {
   return <Screen>
     <View style={styles.heading}>
       <Text style={sharedStyles.eyebrow}>TIẾN ĐỘ</Text>
-      <Text style={sharedStyles.title}>Trung bình tuần mới là tín hiệu chính</Text>
-      <Text style={sharedStyles.subtitle}>Một lần cân có thể đổi vì nước, glycogen, thức ăn và thời điểm đo. App lấy trung bình từng ngày trước khi so sánh tuần.</Text>
+      <Text style={sharedStyles.title}>Cân nặng của bạn</Text>
+      <Text style={sharedStyles.subtitle}>Cân nặng thay đổi lên xuống mỗi ngày là bình thường. App so sánh trung bình theo tuần để thấy xu hướng thật.</Text>
     </View>
 
     <View style={styles.statsRow}>
-      <View style={styles.statCard}><Text style={styles.statValue}>{latestWeek ? latestWeek.averageKg.toFixed(1) : '—'}</Text><Text style={styles.statLabel}>kg trung bình tuần gần nhất</Text></View>
+      <View style={styles.statCard}><Text style={styles.statValue}>{latestWeek ? latestWeek.averageKg.toFixed(1) : '—'}</Text><Text style={styles.statLabel}>kg, trung bình tuần này</Text></View>
       <View style={styles.statCard}><Text style={styles.statValue}>{weeklyChange === null ? '—' : signed(weeklyChange)}</Text><Text style={styles.statLabel}>kg so với tuần trước</Text></View>
       <View style={styles.statCard}><Text style={styles.statValue}>{completedWorkouts}</Text><Text style={styles.statLabel}>buổi tập hoàn thành</Text></View>
     </View>
@@ -115,18 +115,18 @@ export default function ProgressScreen() {
     <InfoCard style={styles.checkinCard}>
       <View style={styles.cardHeader}>
         <View style={styles.cardCopy}>
-          <Text style={sharedStyles.sectionTitle}>Check-in hồi phục tuần</Text>
-          <Text style={sharedStyles.body}>Mỗi tuần một lần. App dùng tín hiệu tự báo cáo để đưa cảnh báo bảo thủ, không tự chẩn đoán hoặc âm thầm sửa lịch đã tập.</Text>
+          <Text style={sharedStyles.sectionTitle}>Tuần này bạn thấy thế nào?</Text>
+          <Text style={sharedStyles.body}>Trả lời nhanh mỗi tuần một lần để app gợi ý nên tập nhẹ hơn hay giữ nguyên.</Text>
         </View>
         {currentWeekCheckin ? <View style={styles.savedBadge}><Text style={styles.savedBadgeText}>Đã lưu tuần này</Text></View> : null}
       </View>
 
       <RatingRow label="Chất lượng ngủ" hint="1 rất kém · 5 rất tốt" value={sleepQuality} min={1} onChange={setSleepQuality}/>
-      <RatingRow label="Mức mệt" hint="1 thấp · 5 rất cao" value={fatigue} min={1} onChange={setFatigue}/>
-      <RatingRow label="Đau mỏi cơ" hint="0 không đau mỏi · 5 rất cao" value={soreness} min={0} onChange={setSoreness}/>
+      <RatingRow label="Độ mệt mỏi" hint="1 khỏe · 5 rất mệt" value={fatigue} min={1} onChange={setFatigue}/>
+      <RatingRow label="Đau mỏi cơ" hint="0 không đau · 5 rất đau" value={soreness} min={0} onChange={setSoreness}/>
 
       <View style={styles.questionBlock}>
-        <Text style={styles.questionLabel}>Có đau bất thường, đau nhói hoặc đau khớp?</Text>
+        <Text style={styles.questionLabel}>Có đau nhói hoặc đau khớp không?</Text>
         <View style={sharedStyles.row}>
           <Pill label="Không" selected={!unusualPain} onPress={() => setUnusualPain(false)}/>
           <Pill label="Có" selected={unusualPain} onPress={() => setUnusualPain(true)}/>
@@ -134,7 +134,7 @@ export default function ProgressScreen() {
       </View>
 
       <View style={styles.questionBlock}>
-        <Text style={styles.questionLabel}>Mức bám kế hoạch dinh dưỡng</Text>
+        <Text style={styles.questionLabel}>Tuần này bạn ăn đúng kế hoạch khoảng bao nhiêu %?</Text>
         <View style={styles.inputRow}>
           <TextInput accessibilityLabel="Phần trăm tuân thủ dinh dưỡng" keyboardType="number-pad" placeholder="80" placeholderTextColor={colors.disabled} value={nutritionAdherence} onChangeText={setNutritionAdherence} style={styles.input}/>
           <Text style={styles.unit}>%</Text>
@@ -142,7 +142,7 @@ export default function ProgressScreen() {
       </View>
 
       <TextInput accessibilityLabel="Ghi chú check-in" multiline maxLength={500} placeholder="Ghi chú thêm: lịch ngủ, stress, đau ở đâu..." placeholderTextColor={colors.disabled} value={checkinNote} onChangeText={setCheckinNote} style={[styles.input, styles.noteInput]}/>
-      <PrimaryButton label={currentWeekCheckin ? 'Cập nhật check-in tuần này' : 'Lưu check-in tuần'} onPress={submitWeeklyCheckin}/>
+      <PrimaryButton label={currentWeekCheckin ? 'Cập nhật' : 'Lưu'} onPress={submitWeeklyCheckin}/>
       {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
 
       {currentWeekCheckin ? <View style={[styles.checkinResult, currentWeekCheckin.status === 'safety_hold' ? styles.safetyResult : currentWeekCheckin.status === 'manage_fatigue' ? styles.fatigueResult : styles.readyResult]}>
@@ -153,31 +153,28 @@ export default function ProgressScreen() {
 
     <InfoCard style={styles.adaptiveCard}>
       <View style={styles.cardHeader}>
-        <View style={styles.cardCopy}><Text style={sharedStyles.sectionTitle}>Hiệu chỉnh dinh dưỡng tự động</Text><Text style={sharedStyles.body}>{adaptiveNutrition.enabled ? 'Đang bật' : 'Đang tắt'} · hiện tại {adaptiveNutrition.calorieAdjustment >= 0 ? '+' : ''}{adaptiveNutrition.calorieAdjustment} kcal/ngày</Text></View>
+        <View style={styles.cardCopy}><Text style={sharedStyles.sectionTitle}>Tự điều chỉnh calo</Text><Text style={sharedStyles.body}>{adaptiveNutrition.enabled ? 'Đang bật. Mỗi tuần app xem cân nặng và tự tăng hoặc giảm calo một chút nếu bạn đi chệch mục tiêu.' : 'Đang tắt. Mục tiêu calo giữ cố định.'}</Text></View>
         <Pill label={adaptiveNutrition.enabled ? 'Tắt' : 'Bật'} selected={adaptiveNutrition.enabled} onPress={() => setAdaptiveNutritionEnabled(!adaptiveNutrition.enabled)}/>
       </View>
-      <Text style={styles.adaptiveTarget}>{nutritionRecommendation ? `${nutritionRecommendation.targetCalories} kcal/ngày · P ${nutritionRecommendation.proteinGrams}g · C ${nutritionRecommendation.carbsGrams}g · F ${nutritionRecommendation.fatGrams}g` : 'Chưa có mục tiêu dinh dưỡng.'}</Text>
-      <Text style={styles.ruleText}>{adaptiveNutritionEvaluation?.message ?? 'Cần hoàn tất hồ sơ để đánh giá.'}</Text>
-      {adaptiveNutritionEvaluation?.weeklyChangePercent !== null && adaptiveNutritionEvaluation?.weeklyChangePercent !== undefined
-        ? <Text style={styles.ruleText}>Tốc độ {signed(adaptiveNutritionEvaluation.weeklyChangePercent, 2)}%/tuần · dải mục tiêu {adaptiveNutritionEvaluation.targetRangePercent[0]}% đến {adaptiveNutritionEvaluation.targetRangePercent[1]}%.</Text>
-        : null}
-      <Text style={styles.guardrail}>Điều kiện: 2 tuần liền đã kết thúc, mỗi tuần ≥4 ngày cân, tuần mới nhất ≥5 ngày ghi ăn và kcal thực tế nằm trong ±15% mục tiêu. Mỗi tuần chỉ đổi 1 lần, 100–150 kcal; tổng hiệu chỉnh tối đa ±300 kcal.</Text>
-      {latestAdjustment ? <View style={styles.historyNote}><Text style={styles.historyTitle}>Lần đánh giá gần nhất</Text><Text style={styles.ruleText}>{latestAdjustment.reason} {latestAdjustment.targetCaloriesBefore} → {latestAdjustment.targetCaloriesAfter} kcal.</Text></View> : null}
-      <Text style={styles.medicalNote}>Đây là ước tính hỗ trợ tự theo dõi, không phải chẩn đoán hay đơn dinh dưỡng. Tắt tự động và hỏi bác sĩ/chuyên gia nếu cân thay đổi bất thường, có thai/cho con bú, dưới 18 tuổi, có bệnh nền hoặc rối loạn ăn uống.</Text>
+      <Text style={styles.adaptiveTarget}>{nutritionRecommendation ? `Mục tiêu hiện tại: ${nutritionRecommendation.targetCalories} kcal/ngày` : 'Chưa có mục tiêu dinh dưỡng.'}</Text>
+      <Text style={styles.ruleText}>{adaptiveNutritionEvaluation?.message ?? ''}</Text>
+      <Text style={styles.guardrail}>Để app điều chỉnh được, mỗi tuần hãy cân ít nhất 4 ngày và ghi bữa ăn ít nhất 5 ngày.</Text>
+      {latestAdjustment ? <View style={styles.historyNote}><Text style={styles.historyTitle}>Lần điều chỉnh gần nhất</Text><Text style={styles.ruleText}>{latestAdjustment.targetCaloriesBefore} → {latestAdjustment.targetCaloriesAfter} kcal/ngày.</Text></View> : null}
+      <Text style={styles.medicalNote}>Nếu cân thay đổi bất thường, đang mang thai hoặc có bệnh nền, hãy tắt tính năng này và hỏi bác sĩ.</Text>
     </InfoCard>
 
     <InfoCard>
       <Text style={sharedStyles.sectionTitle}>Ghi cân nặng</Text>
-      <Text style={sharedStyles.body}>Cân trong điều kiện tương tự nếu có thể, ví dụ buổi sáng sau vệ sinh.</Text>
+      <Text style={sharedStyles.body}>Nên cân vào buổi sáng, sau khi đi vệ sinh và trước khi ăn.</Text>
       <View style={styles.inputRow}><TextInput accessibilityLabel="Cân nặng kilogram" keyboardType="decimal-pad" placeholder="Ví dụ 68.5" placeholderTextColor={colors.disabled} value={weight} onChangeText={setWeight} style={styles.input}/><Text style={styles.unit}>kg</Text></View>
       <PrimaryButton label="Lưu cân nặng" disabled={!weight} onPress={saveWeight}/>
       {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
     </InfoCard>
 
     <InfoCard>
-      <Text style={sharedStyles.sectionTitle}>Khoảng thời gian biểu đồ</Text>
+      <Text style={sharedStyles.sectionTitle}>Xem theo</Text>
       <View style={sharedStyles.row}>
-        <Pill label={`Từ khi bắt đầu · ${accountAgeDays} ngày`} selected={rangeOption === 'all'} onPress={() => setRangeOption('all')}/>
+        <Pill label={`Từ đầu (${accountAgeDays} ngày)`} selected={rangeOption === 'all'} onPress={() => setRangeOption('all')}/>
         {([7, 30, 90] as const).map((days) => accountAgeDays >= days
           ? <Pill key={days} label={`${days} ngày`} selected={rangeOption === days} onPress={() => setRangeOption(days)}/>
           : <View key={days} style={styles.disabledPill}><Text style={styles.disabledPillText}>{days} ngày · chưa đủ dữ liệu</Text></View>)}
@@ -187,15 +184,15 @@ export default function ProgressScreen() {
         const spread = Math.max(max - min, 1);
         const height = 36 + (entry.weightKg - min) / spread * 72;
         return <View key={entry.id} style={styles.barColumn}><Text style={styles.barValue}>{entry.weightKg}</Text><View style={[styles.bar, { height }]}/><Text style={styles.barDate}>{new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(new Date(entry.recordedAt))}</Text></View>;
-      })}</ScrollView> : <Text style={sharedStyles.body}>Chưa có lần cân trong khoảng hợp lệ.</Text>}
+      })}</ScrollView> : <Text style={sharedStyles.body}>Chưa có lần cân nào.</Text>}
     </InfoCard>
 
     <InfoCard>
-      <Text style={sharedStyles.sectionTitle}>Bảng trung bình theo tuần</Text>
+      <Text style={sharedStyles.sectionTitle}>Trung bình theo tuần</Text>
       {weekly.length ? weekly.slice(-8).reverse().map((item, index) => <View key={item.weekStart} style={styles.weekRow}>
         <View><Text style={styles.weekTitle}>Tuần từ {new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit' }).format(new Date(item.weekStart))}</Text><Text style={styles.weekMeta}>{item.distinctDays} ngày · {item.measurementCount} lần cân · {item.isComplete ? 'đã kết thúc' : 'đang diễn ra'}</Text></View>
         <Text style={styles.weekAverage}>{item.averageKg.toFixed(1)} kg{index === 0 && weeklyChange !== null ? ` · ${signed(weeklyChange)}` : ''}</Text>
-      </View>) : <Text style={sharedStyles.body}>Chưa đủ dữ liệu.</Text>}
+      </View>) : <Text style={sharedStyles.body}>Chưa có dữ liệu.</Text>}
     </InfoCard>
   </Screen>;
 }

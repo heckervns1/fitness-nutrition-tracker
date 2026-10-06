@@ -25,7 +25,7 @@ test('hồi phục kém không tự ý đổi lịch mà đưa khuyến nghị g
   });
 
   assert.equal(result.status, 'manage_fatigue');
-  assert.match(result.message, /không cố lập PR/i);
+  assert.match(result.message, /không cần cố tăng tạ/i);
 });
 
 test('tín hiệu ổn cho phép tiếp tục kế hoạch', () => {

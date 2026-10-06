@@ -430,11 +430,11 @@ function focusesForProgram(programId: string, dayCount: number): SessionFocus[] 
 
 const focusTitles: Record<SessionFocus, string> = { full: 'Full Body', upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs' };
 const focusRationales: Record<SessionFocus, string> = {
-  full: 'Toàn thân: một bài gối, một đẩy ngang, một kéo dọc, một hip hinge và phụ trợ.',
-  upper: 'Chỉ thân trên: ngực, lưng, vai và tay; validator cấm bài quads/hamstrings/glutes/calves.',
-  lower: 'Chỉ thân dưới: quads, hamstrings, glutes, calves và core; không chứa bài thân trên.',
-  push: 'Ngực, vai và triceps; bài ưu tiên được đặt trước.', pull: 'Lưng, vai sau và biceps; cân bằng kéo dọc/ngang.',
-  legs: 'Quads, hamstrings, glutes, calves và core; phối hợp knee-dominant với hip hinge.',
+  full: 'Tập toàn thân.',
+  upper: 'Ngực, lưng, vai và tay.',
+  lower: 'Chân, mông và bụng.',
+  push: 'Ngực, vai và tay sau.', pull: 'Lưng, vai sau và tay trước.',
+  legs: 'Chân, mông và bụng.',
 };
 
 export function generateWeeklyProgram(profile: OnboardingProfile): WeeklyWorkout[] {
@@ -571,33 +571,33 @@ export function getExerciseSubstitutions(
 }
 
 const roleRationales: Record<ExerciseRole, string> = {
-  knee_dominant: 'Mẫu gập gối chính để tạo tải có thể tăng tiến cho đùi trước và mông.',
-  hip_hinge: 'Mẫu hip hinge để tập đùi sau và mông ở vai trò khác với squat.',
-  glute_direct: 'Bài duỗi hông ưu tiên mông để tăng volume trực tiếp mà không biến toàn bộ phần cộng thêm thành volume đùi sau.',
-  horizontal_push: 'Đẩy ngang compound cho ngực và triceps; được đặt sớm để ưu tiên hiệu suất.',
-  vertical_push: 'Đẩy dọc compound cho vai và triceps, bổ sung cho đẩy ngang.',
-  vertical_pull: 'Kéo dọc cho lưng và biceps, tạo hướng tải khác với row.',
-  horizontal_pull: 'Kéo ngang cho lưng và biceps, cân bằng với các động tác đẩy.',
-  chest_isolation: 'Bài ngực đơn khớp để bổ sung volume trực tiếp sau compound.',
-  lateral_delt: 'Bài phụ trực tiếp cho vai giữa, phần không nhận đủ tải từ press ở mọi người.',
-  rear_delt: 'Bài phụ cho vai sau và lưng trên sau các động tác kéo chính.',
-  biceps: 'Bài gập khuỷu trực tiếp để bổ sung volume biceps ngoài các set kéo.',
-  triceps: 'Bài duỗi khuỷu trực tiếp để bổ sung volume triceps ngoài các set đẩy.',
-  knee_extension: 'Bài ưu tiên đùi trước để bổ sung volume sau mẫu squat/leg press.',
-  knee_flexion: 'Bài gập gối trực tiếp cho hamstrings, bổ sung cho hip hinge.',
-  calves: 'Bài trực tiếp cho bắp chân vì các compound chân thường không đủ volume tại đây.',
-  core: 'Bài kiểm soát thân người để bổ sung core mà không thay thế các compound.',
+  knee_dominant: 'Bài chính cho đùi trước và mông.',
+  hip_hinge: 'Bài chính cho đùi sau và mông.',
+  glute_direct: 'Bài tập trung vào mông.',
+  horizontal_push: 'Bài chính cho ngực và tay sau.',
+  vertical_push: 'Bài chính cho vai.',
+  vertical_pull: 'Bài kéo cho lưng xô và tay trước.',
+  horizontal_pull: 'Bài kéo cho lưng giữa và tay trước.',
+  chest_isolation: 'Bài phụ cho ngực.',
+  lateral_delt: 'Bài phụ cho vai giữa.',
+  rear_delt: 'Bài phụ cho vai sau.',
+  biceps: 'Bài phụ cho tay trước.',
+  triceps: 'Bài phụ cho tay sau.',
+  knee_extension: 'Bài phụ cho đùi trước.',
+  knee_flexion: 'Bài phụ cho đùi sau.',
+  calves: 'Bài cho bắp chân.',
+  core: 'Bài cho cơ bụng.',
 };
 
 export function getExerciseRationale(exercise: Pick<ExercisePlan, 'name' | 'primaryMuscles'>) {
   const entry = Object.entries(exerciseLibrary).find(([, candidates]) => candidates.some((candidate) => candidate.name === exercise.name));
   if (entry) return roleRationales[entry[0] as ExerciseRole];
-  return `Bài này đóng góp volume cho ${exercise.primaryMuscles.map((muscle) => muscleLabels[muscle as MuscleGroup] ?? muscle).join(' và ')}.`;
+  return `Tập ${exercise.primaryMuscles.map((muscle) => muscleLabels[muscle as MuscleGroup] ?? muscle).join(' và ')}.`;
 }
 
 const cardioLabels: Record<CardioPreference, string> = {
-  none: 'Không thêm cardio theo lựa chọn hiện tại.', walking: '2–3 buổi đi bộ nhanh 20–30 phút, tăng dần theo khả năng hồi phục.',
-  running: '2 buổi chạy dễ 20–30 phút; tránh tăng đồng thời cả tốc độ lẫn quãng đường.', cycling: '2–3 buổi xe đạp 20–30 phút ở mức vừa, có thể đặt sau buổi tập hoặc ngày riêng.',
-  mixed: '2–3 buổi 20–30 phút, luân phiên đi bộ nhanh, chạy dễ và xe đạp.',
+  none: 'Không thêm cardio theo lựa chọn hiện tại.', walking: '2–3 buổi đi bộ nhanh, mỗi buổi 20–30 phút.',
+  running: '2 buổi chạy nhẹ, mỗi buổi 20–30 phút.', cycling: '2–3 buổi đạp xe vừa sức, mỗi buổi 20–30 phút.',
+  mixed: '2–3 buổi 20–30 phút, đổi qua lại giữa đi bộ, chạy và đạp xe.',
 };
 export function getCardioPlan(preference: CardioPreference) { return cardioLabels[preference]; }

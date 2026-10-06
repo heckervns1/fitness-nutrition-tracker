@@ -51,7 +51,7 @@ export default function BarcodeScannerScreen() {
   const lookup = async (raw: string) => {
     const barcode = normalizeScannedCode(raw);
     if (!barcode) {
-      setError('Không nhận ra mã hợp lệ. Hãy nhập EAN-8, UPC-A, EAN-13 hoặc GTIN-14 dưới mã vạch.');
+      setError('Mã không hợp lệ. Hãy nhập dãy số dưới mã vạch.');
       scanLock.current = false;
       return;
     }
@@ -133,11 +133,11 @@ export default function BarcodeScannerScreen() {
 
   return <Screen>
     <View style={styles.headerRow}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => router.back()} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable><View style={styles.headerCopy}><Text style={sharedStyles.eyebrow}>DINH DƯỠNG</Text><Text style={sharedStyles.title}>Quét sản phẩm</Text></View></View>
-    <Text style={sharedStyles.subtitle}>Quét QR, EAN hoặc UPC để điền nhanh dữ liệu. Luôn đối chiếu với nhãn trước khi lưu.</Text>
+    <Text style={sharedStyles.subtitle}>Quét mã vạch trên bao bì để điền nhanh thông tin dinh dưỡng.</Text>
 
     <InfoCard><Text style={sharedStyles.sectionTitle}>Thêm vào bữa</Text><View style={sharedStyles.row}>{meals.map((meal) => <Pill key={meal.id} label={meal.name} selected={meal.id === mealId} onPress={() => setMealId(meal.id)} />)}</View></InfoCard>
 
-    {savedName ? <InfoCard style={styles.successCard}><Text style={styles.successTitle}>✓ Đã thêm {savedName}</Text><Text style={sharedStyles.body}>Dữ liệu đã được chụp lại trong {mealName}; nguồn thay đổi sau này sẽ không ghi đè nhật ký.</Text><PrimaryButton label="Quét sản phẩm khác" onPress={reset}/><SecondaryButton label="Về dinh dưỡng" onPress={() => router.back()} /></InfoCard> : null}
+    {savedName ? <InfoCard style={styles.successCard}><Text style={styles.successTitle}>✓ Đã thêm {savedName}</Text><Text style={sharedStyles.body}>Dữ liệu đã được chụp lại trong {mealName}; nguồn thay đổi sau này sẽ không ghi đè nhật ký.</Text><PrimaryButton label="Quét sản phẩm khác" onPress={reset}/><SecondaryButton label="Quay lại" onPress={() => router.back()} /></InfoCard> : null}
 
     {!savedName && cameraActive && permission?.granted ? <View style={styles.cameraShell}><CameraView
       style={styles.camera}
@@ -150,14 +150,14 @@ export default function BarcodeScannerScreen() {
       <PrimaryButton label="Mở camera quét mã" onPress={() => { void startCamera(); }} />
       <Text style={styles.or}>hoặc nhập mã dưới mã vạch</Text>
       <View style={styles.lookupRow}><TextInput accessibilityLabel="Mã sản phẩm" keyboardType="number-pad" autoCapitalize="none" value={manualCode} onChangeText={setManualCode} placeholder="Ví dụ: 3017620422003" placeholderTextColor={colors.disabled} style={styles.codeInput}/><Pressable accessibilityRole="button" accessibilityLabel="Tra cứu mã" disabled={isLoading} onPress={() => { scanLock.current = true; void lookup(manualCode); }} style={[styles.lookupButton, isLoading && styles.disabled]}>{isLoading ? <ActivityIndicator color={colors.white}/> : <Text style={styles.lookupButtonText}>Tra cứu</Text>}</Pressable></View>
-      <Text style={styles.help}>Trên MacBook hoặc khi camera không khả dụng, nhập dãy 8, 12, 13 hoặc 14 số.</Text>
+      <Text style={styles.help}>Không quét được? Nhập dãy số dưới mã vạch.</Text>
     </InfoCard> : null}
 
     {isLoading && cameraActive ? <InfoCard><ActivityIndicator color={colors.primary}/><Text style={styles.centered}>Đang tra cứu sản phẩm…</Text></InfoCard> : null}
     {error ? <View accessibilityRole="alert" style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View> : null}
 
     {!savedName && product ? <>
-      <InfoCard style={styles.productCard}><View style={styles.productHeading}><View style={styles.productCopy}><Text style={sharedStyles.sectionTitle}>Kiểm tra sản phẩm</Text><Text style={styles.barcode}>Mã {product.barcode}</Text></View>{product.nutriScore ? <View style={styles.score}><Text style={styles.scoreLabel}>NUTRI-SCORE</Text><Text style={styles.scoreValue}>{product.nutriScore}</Text></View> : null}</View>
+      <InfoCard style={styles.productCard}><View style={styles.productHeading}><View style={styles.productCopy}><Text style={sharedStyles.sectionTitle}>Thông tin sản phẩm</Text><Text style={styles.barcode}>Mã {product.barcode}</Text></View>{product.nutriScore ? <View style={styles.score}><Text style={styles.scoreLabel}>NUTRI-SCORE</Text><Text style={styles.scoreValue}>{product.nutriScore}</Text></View> : null}</View>
         <TextInput accessibilityLabel="Tên sản phẩm" value={editor.name} onChangeText={(name) => setEditor((current) => ({ ...current, name }))} style={styles.input}/>
         <Text style={styles.basis}>Dinh dưỡng trên {product.nutritionBasis === '100ml' ? '100 ml' : '100 g'}</Text>
         <View style={styles.grid}>{(['calories', 'protein', 'carbs', 'fat'] as const).map((field) => <View key={field} style={styles.field}><Text style={styles.fieldLabel}>{field === 'calories' ? 'Năng lượng (kcal)' : `${field === 'carbs' ? 'Carb' : field[0].toUpperCase() + field.slice(1)} (g)`}</Text><TextInput accessibilityLabel={`Dinh dưỡng ${field}`} keyboardType="decimal-pad" value={editor[field]} onChangeText={(value) => setEditor((current) => ({ ...current, [field]: value }))} placeholder="Bắt buộc" placeholderTextColor={colors.disabled} style={styles.input}/></View>)}</View>
@@ -167,7 +167,7 @@ export default function BarcodeScannerScreen() {
 
       <InfoCard><Text style={sharedStyles.sectionTitle}>Khối lượng thực tế</Text><View style={styles.amountRow}><TextInput accessibilityLabel="Khối lượng thực tế" keyboardType="decimal-pad" value={editor.amount} onChangeText={(amount) => setEditor((current) => ({ ...current, amount }))} style={styles.amountInput}/><Text style={styles.amountUnit}>{product.quantityUnit}</Text></View><Text style={styles.help}>App sẽ nhân các giá trị trên 100 {product.quantityUnit} theo lượng bạn dùng.</Text><PrimaryButton label={`Thêm vào ${mealName}`} onPress={save}/><SecondaryButton label="Quét lại" onPress={reset}/></InfoCard>
 
-      <InfoCard><Text style={styles.sourceTitle}>Nguồn: Open Food Facts</Text><Text style={styles.help}>Dữ liệu do cộng đồng đóng góp, có thể thiếu hoặc sai. Nhãn trên bao bì là căn cứ cần ưu tiên.</Text><Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(product.sourceUrl); }}><Text style={styles.link}>Mở trang nguồn ↗</Text></Pressable></InfoCard>
+      <InfoCard><Text style={styles.sourceTitle}>Nguồn: Open Food Facts</Text><Text style={styles.help}>Thông tin có thể chưa chính xác, hãy so với nhãn trên bao bì.</Text><Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(product.sourceUrl); }}><Text style={styles.link}>Mở trang nguồn ↗</Text></Pressable></InfoCard>
     </> : null}
   </Screen>;
 }

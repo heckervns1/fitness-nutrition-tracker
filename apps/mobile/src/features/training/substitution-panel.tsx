@@ -9,7 +9,7 @@ const sortChoices: { value: SubstitutionSort; label: string }[] = [
   { value: 'recommended', label: 'Phù hợp nhất' },
   { value: 'hypertrophy', label: 'Hypertrophy' },
   { value: 'difficulty', label: 'Dễ thực hiện' },
-  { value: 'low_fatigue', label: 'Ít mệt toàn thân' },
+  { value: 'low_fatigue', label: 'Đỡ mệt hơn' },
   { value: 'quick_setup', label: 'Setup nhanh' },
 ];
 
@@ -37,7 +37,7 @@ export function SubstitutionPanel({
   return <InfoCard style={styles.panel}>
     <View style={styles.header}>
       <View style={styles.headerCopy}>
-        <Text style={sharedStyles.eyebrow}>THAY THẾ AN TOÀN THEO VAI TRÒ</Text>
+        <Text style={sharedStyles.eyebrow}>BÀI THAY THẾ</Text>
         <Text style={sharedStyles.sectionTitle}>{title}</Text>
         <Text style={sharedStyles.body}>Đang đổi: {originalName}. Chỉ hiện bài cùng nhóm cơ chính, cùng vai trò chuyển động và dùng thiết bị bạn đã chọn.</Text>
       </View>
@@ -49,8 +49,8 @@ export function SubstitutionPanel({
     {blockedMessage ? <Text style={styles.blocked}>{blockedMessage}</Text> : <>
       <Text style={styles.sortTitle}>SẮP XẾP THEO</Text>
       <View style={sharedStyles.row}>{sortChoices.map((choice) => <Pill key={choice.value} label={choice.label} selected={sort === choice.value} onPress={() => onSort(choice.value)}/>)}</View>
-      <Text style={styles.disclaimer}>Điểm hypertrophy là heuristic về độ ổn định, khả năng tăng tải và biên độ hữu ích; không phải xếp hạng y khoa và không dựa vào EMG đơn lẻ.</Text>
-      {options.length === 0 ? <Text style={styles.empty}>Không có bài tương đương nào phù hợp với thiết bị hiện đã tick. Hãy cập nhật danh sách thiết bị hoặc giữ bài hiện tại.</Text> : options.slice(0, 6).map((option) => {
+      <Text style={styles.disclaimer}>Các bài tập cùng nhóm cơ, dùng thiết bị bạn có.</Text>
+      {options.length === 0 ? <Text style={styles.empty}>Không có bài thay thế với thiết bị bạn đã chọn.</Text> : options.slice(0, 6).map((option) => {
         const media = getExerciseMedia(option.exercise);
         return <Pressable key={option.exercise.name} accessibilityRole="button" accessibilityLabel={`Đổi sang ${option.exercise.name}`} onPress={() => onSelect(option)} style={styles.option}>
           {media.image ? <Image accessibilityLabel={media.imageAlt} source={media.image} style={styles.thumb}/> : <View style={styles.thumbPending}><Text style={styles.thumbPendingText}>CHƯA CÓ{`\n`}MEDIA</Text></View>}

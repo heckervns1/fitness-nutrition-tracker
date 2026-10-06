@@ -219,7 +219,7 @@ export function evaluateAdaptiveNutrition(input: {
   const reliableWeight = getLatestReliableWeightKg(input.weightEntries, now);
   if (!state.enabled) {
     return {
-      status: 'disabled', message: 'Hiệu chỉnh tự động đang tắt.', nextState: state, shouldPersist: false,
+      status: 'disabled', message: 'Tính năng đang tắt.', nextState: state, shouldPersist: false,
       latestReliableWeightKg: reliableWeight, previousWeek: null, currentWeek: null,
       targetRangePercent, weeklyChangePercent: null, loggedFoodDays: 0,
     };
@@ -229,10 +229,10 @@ export function evaluateAdaptiveNutrition(input: {
   const currentWeek = completed.at(-1) ?? null;
   const previousWeek = completed.at(-2) ?? null;
   if (!previousWeek || !currentWeek) {
-    return insufficient(state, targetRangePercent, 'Cần hai tuần đã kết thúc để so sánh.', previousWeek, currentWeek);
+    return insufficient(state, targetRangePercent, 'Cần dữ liệu ít nhất hai tuần.', previousWeek, currentWeek);
   }
   if (new Date(currentWeek.weekStart).getTime() - new Date(previousWeek.weekStart).getTime() !== 7 * DAY_MS) {
-    return insufficient(state, targetRangePercent, 'Hai tuần cân gần nhất chưa liền nhau.', previousWeek, currentWeek);
+    return insufficient(state, targetRangePercent, 'Cần cân đều trong hai tuần liền nhau.', previousWeek, currentWeek);
   }
   if (previousWeek.distinctDays < MIN_WEIGHT_DAYS || currentWeek.distinctDays < MIN_WEIGHT_DAYS) {
     return insufficient(state, targetRangePercent, 'Mỗi tuần cần ít nhất 4 ngày cân.', previousWeek, currentWeek);
@@ -240,7 +240,7 @@ export function evaluateAdaptiveNutrition(input: {
   if (state.lastEvaluatedWeekStart === currentWeek.weekStart) {
     const change = (currentWeek.averageKg - previousWeek.averageKg) / previousWeek.averageKg * 100;
     return {
-      status: 'already_evaluated', message: 'Tuần này đã được đánh giá; app sẽ chờ tuần trọn vẹn tiếp theo.',
+      status: 'already_evaluated', message: 'Đã điều chỉnh tuần này, tuần sau app xem lại.',
       nextState: state, shouldPersist: false, latestReliableWeightKg: currentWeek.averageKg,
       previousWeek, currentWeek, targetRangePercent, weeklyChangePercent: change, loggedFoodDays: 0,
     };
@@ -248,12 +248,12 @@ export function evaluateAdaptiveNutrition(input: {
 
   const nutrition = getWeeklyCalories(input.calorieLogs, currentWeek.weekStart);
   if (nutrition.days < MIN_FOOD_DAYS) {
-    return insufficient(state, targetRangePercent, 'Tuần mới nhất cần ít nhất 5 ngày ghi dinh dưỡng.', previousWeek, currentWeek, nutrition.days);
+    return insufficient(state, targetRangePercent, 'Tuần trước cần ghi bữa ăn ít nhất 5 ngày.', previousWeek, currentWeek, nutrition.days);
   }
   const targetBefore = Math.round(input.baselineTargetCalories + state.calorieAdjustment);
   if (targetBefore <= 0 || Math.abs(nutrition.average - targetBefore) / targetBefore > MAX_ADHERENCE_DRIFT) {
     return {
-      status: 'poor_adherence', message: 'Lượng kcal đã ghi lệch mục tiêu quá 15%, nên app chưa đổi mục tiêu.',
+      status: 'poor_adherence', message: 'Bạn ăn khác mục tiêu khá nhiều nên app chưa điều chỉnh. Hãy cố ăn sát mục tiêu hơn.',
       nextState: state, shouldPersist: false, latestReliableWeightKg: currentWeek.averageKg,
       previousWeek, currentWeek, targetRangePercent, weeklyChangePercent: null, loggedFoodDays: nutrition.days,
     };
@@ -264,7 +264,7 @@ export function evaluateAdaptiveNutrition(input: {
   // Bien dong >3%/tuan thuong qua lon de app tu coi la thay doi mo/co; giu muc tieu va bao nguoi dung ktra.
   if (Math.abs(weeklyChangePercent) > 3) {
     const targetBefore = Math.round(input.baselineTargetCalories + state.calorieAdjustment);
-    const reason = 'Cân nặng đổi trên 3% trong một tuần; app giữ nguyên kcal vì có thể là dữ liệu lỗi, nước hoặc vấn đề cần được kiểm tra.';
+    const reason = 'Cân nặng thay đổi quá nhanh trong một tuần nên app giữ nguyên. Hãy kiểm tra lại số cân.';
     const record: AdaptiveNutritionRecord = {
       evaluatedAt: now.toISOString(), weekStart: currentWeek.weekStart,
       previousAverageKg: previousWeek.averageKg, currentAverageKg: currentWeek.averageKg,
@@ -298,9 +298,9 @@ export function evaluateAdaptiveNutrition(input: {
   const calorieDelta = actualAdjustment - state.calorieAdjustment;
   const status: AdaptiveNutritionRecord['status'] = direction === 0 ? 'on_target' : calorieDelta === 0 ? 'safety_hold' : 'adjusted';
   const reason = status === 'on_target'
-    ? 'Tốc độ cân nặng đang nằm trong dải mục tiêu.'
+    ? 'Bạn đang đi đúng hướng, giữ nguyên mục tiêu.'
     : status === 'safety_hold'
-      ? 'Xu hướng lệch mục tiêu nhưng đã chạm giới hạn an toàn của app.'
+      ? 'App đã điều chỉnh tối đa. Hãy giữ nguyên và theo dõi thêm.'
       : `App ${calorieDelta > 0 ? 'tăng' : 'giảm'} ${Math.abs(calorieDelta)} kcal/ngày cho tuần kế tiếp.`;
   const record: AdaptiveNutritionRecord = {
     evaluatedAt: now.toISOString(), weekStart: currentWeek.weekStart,

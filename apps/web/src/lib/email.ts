@@ -26,6 +26,10 @@ export function exerciseRequestAdminUrl() {
   return `${base.replace(/\/$/, '')}/admin/exercise-requests`;
 }
 
+function formatExpiry(date: Date) {
+  return date.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
 type OutgoingEmail = { to: string; subject: string; text: string };
 
 let smtpTransport: ReturnType<typeof nodemailer.createTransport> | null = null;
@@ -77,7 +81,7 @@ export async function sendPasswordResetEmail(input: PasswordResetEmail) {
   const delivered = await deliverEmail({
     to: input.to,
     subject: 'Đặt lại mật khẩu FitTrack VN',
-    text: `Mở liên kết sau để đặt lại mật khẩu. Liên kết dùng một lần và hết hạn lúc ${input.expiresAt.toISOString()}:\n\n${resetUrl}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`,
+    text: `Chào bạn,\n\nBấm vào liên kết dưới đây để đặt mật khẩu mới cho tài khoản FitTrack VN:\n\n${resetUrl}\n\nLiên kết chỉ dùng được một lần, hết hạn lúc ${formatExpiry(input.expiresAt)}.\n\nNếu bạn không yêu cầu đổi mật khẩu, cứ bỏ qua email này.`,
   });
   return { delivered, resetUrl };
 }
@@ -87,7 +91,7 @@ export async function sendEmailVerificationEmail(input: EmailVerificationEmail) 
   const delivered = await deliverEmail({
     to: input.to,
     subject: 'Xác minh email FitTrack VN',
-    text: `Mở liên kết sau để xác minh email. Liên kết dùng một lần và hết hạn lúc ${input.expiresAt.toISOString()}:\n\n${verificationUrl}\n\nNếu bạn không tạo tài khoản, hãy bỏ qua email này.`,
+    text: `Chào bạn,\n\nCảm ơn bạn đã đăng ký FitTrack VN. Bấm vào liên kết dưới đây để xác minh email:\n\n${verificationUrl}\n\nLiên kết chỉ dùng được một lần, hết hạn lúc ${formatExpiry(input.expiresAt)}.\n\nNếu bạn không đăng ký, cứ bỏ qua email này.`,
   });
   return { delivered, verificationUrl };
 }

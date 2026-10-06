@@ -40,7 +40,7 @@ function normalizedNutrient(
     if (energyKj !== null) value = energyKj / 4.184;
   }
   if (value !== null && value > NUTRIENT_LIMITS[key]) {
-    warnings.push(`${key === 'calories' ? 'Năng lượng' : key} trên nhãn vượt giới hạn hợp lý cho 100 g/100 ml; hãy kiểm tra lại.`);
+    warnings.push(`${key === 'calories' ? 'Năng lượng' : key} trên nhãn cao bất thường cho 100 g, hãy kiểm tra lại.`);
     return null;
   }
   return value === null ? null : rounded(value);
@@ -81,7 +81,7 @@ export function normalizeOpenFoodFactsProduct(barcode: string, rawProduct: unkno
     fat: normalizedNutrient(nutriments, 'fat', `fat_${basisSuffix}`, `fat_${fallbackSuffix}`, qualityWarnings),
   };
   const macroSum = (nutritionPer100.protein ?? 0) + (nutritionPer100.carbs ?? 0) + (nutritionPer100.fat ?? 0);
-  if (macroSum > 105) qualityWarnings.push('Tổng protein, carb và fat vượt 105 g trên mỗi 100 g; hãy đối chiếu nhãn sản phẩm.');
+  if (macroSum > 105) qualityWarnings.push('Tổng protein, carb và fat vượt quá 100 g, hãy so lại với nhãn sản phẩm.');
 
   const qualityFlags = [product.data_quality_errors_tags, product.data_quality_warnings_tags]
     .flatMap((value) => Array.isArray(value) ? value : []);
@@ -90,7 +90,7 @@ export function normalizeOpenFoodFactsProduct(barcode: string, rawProduct: unkno
   const missingFields = (Object.entries(nutritionPer100) as [BarcodeNutritionField, number | null][])
     .filter(([, value]) => value === null)
     .map(([field]) => field);
-  if (missingFields.length) qualityWarnings.push('Một số chỉ số còn thiếu; hãy nhập từ nhãn trước khi lưu.');
+  if (missingFields.length) qualityWarnings.push('Còn thiếu vài chỉ số, hãy nhập theo nhãn trước khi lưu.');
 
   return {
     barcode,

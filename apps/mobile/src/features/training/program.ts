@@ -564,7 +564,7 @@ export function getExerciseSubstitutions(
           primaryMuscles: [...candidate.primaryMuscles],
         },
         role: roleLabels[role], equipment, difficulty, hypertrophyScore, fatigueCost, setupCost, overallScore,
-        reason: `Cùng vai trò ${roleLabels[role]} và cùng nhóm cơ chính ${muscleLabels[originalPrimary as MuscleGroup] ?? originalPrimary}; ${equipment.join(' + ')} đã nằm trong thiết bị bạn chọn.`,
+        reason: `Cùng tập ${(muscleLabels[originalPrimary as MuscleGroup] ?? originalPrimary).toLowerCase()}, ${candidate.equipment.length > 0 ? `dùng ${equipment.join(' + ')}` : 'không cần dụng cụ'}.`,
       } satisfies ExerciseSubstitution;
     })
     .sort(substitutionComparator(sort));

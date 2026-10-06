@@ -137,7 +137,7 @@ export default function BarcodeScannerScreen() {
 
     <InfoCard><Text style={sharedStyles.sectionTitle}>Thêm vào bữa</Text><View style={sharedStyles.row}>{meals.map((meal) => <Pill key={meal.id} label={meal.name} selected={meal.id === mealId} onPress={() => setMealId(meal.id)} />)}</View></InfoCard>
 
-    {savedName ? <InfoCard style={styles.successCard}><Text style={styles.successTitle}>✓ Đã thêm {savedName}</Text><Text style={sharedStyles.body}>Dữ liệu đã được chụp lại trong {mealName}; nguồn thay đổi sau này sẽ không ghi đè nhật ký.</Text><PrimaryButton label="Quét sản phẩm khác" onPress={reset}/><SecondaryButton label="Quay lại" onPress={() => router.back()} /></InfoCard> : null}
+    {savedName ? <InfoCard style={styles.successCard}><Text style={styles.successTitle}>✓ Đã thêm {savedName}</Text><Text style={sharedStyles.body}>Đã lưu vào {mealName}.</Text><PrimaryButton label="Quét sản phẩm khác" onPress={reset}/><SecondaryButton label="Quay lại" onPress={() => router.back()} /></InfoCard> : null}
 
     {!savedName && cameraActive && permission?.granted ? <View style={styles.cameraShell}><CameraView
       style={styles.camera}

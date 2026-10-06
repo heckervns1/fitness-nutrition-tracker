@@ -18,7 +18,7 @@ import {
 } from '@fittrack/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ChoiceCard, InfoCard, Pill, PrimaryButton, Screen, SecondaryButton, sharedStyles, StepProgress } from '@/components/ui';
 import { useFitnessData } from '@/features/data/fitness-data-context';
@@ -195,23 +195,23 @@ export default function OnboardingScreen() {
     </View> : null}
 
     {step === 2 ? <View style={styles.options}>
-      <InfoCard><Text style={sharedStyles.body}>Mifflin–St Jeor cần tuổi, chiều cao và giới tính sinh học để ước tính năng lượng nghỉ. Đây không phải phép đo chuyển hóa trực tiếp.</Text>
+      <InfoCard>
         <TextInput accessibilityLabel="Tuổi" keyboardType="number-pad" value={ageText} onChangeText={(value) => { setAgeText(value); updateDraft({ age: parseIntegerInput(value) }); }} placeholder="Tuổi (18–80)" placeholderTextColor={colors.disabled} style={styles.input}/>
         <TextInput accessibilityLabel="Chiều cao centimeter" keyboardType="decimal-pad" value={heightText} onChangeText={(value) => { setHeightText(value); updateDraft({ heightCm: parseDecimalInput(value) }); }} placeholder="Chiều cao cm" placeholderTextColor={colors.disabled} style={styles.input}/>
         {bodyHint ? <Text accessibilityRole="alert" style={styles.hint}>{bodyHint}</Text> : null}
       </InfoCard>
-      <Text style={sharedStyles.sectionTitle}>Giới tính dùng cho công thức</Text>
+      <Text style={sharedStyles.sectionTitle}>Giới tính</Text>
       {([{ value: 'female', title: 'Nữ' }, { value: 'male', title: 'Nam' }] as { value: BiologicalSex; title: string }[]).map((item) => <ChoiceCard key={item.value} title={item.title} selected={draft.biologicalSex === item.value} onPress={() => updateDraft({ biologicalSex: item.value })} />)}
-      {draft.startingWeightKg && draft.age && draft.heightCm && draft.biologicalSex ? <InfoCard style={styles.baseCard}><Text style={styles.baseEyebrow}>CÔNG ĐOẠN 1 · CHƯA CỘNG THỂ THAO</Text><Text style={styles.baseValue}>{Math.round(estimateRestingCalories({ weightKg: draft.startingWeightKg, heightCm: draft.heightCm, age: draft.age, biologicalSex: draft.biologicalSex }))} kcal nghỉ/ngày</Text><Text style={sharedStyles.body}>Calories nền sinh hoạt: khoảng {Math.round(estimateRestingCalories({ weightKg: draft.startingWeightKg, heightCm: draft.heightCm, age: draft.age, biologicalSex: draft.biologicalSex }) * 1.2 / 10) * 10} kcal/ngày. Bước sau mới cộng hoạt động có kế hoạch.</Text></InfoCard> : null}
+      {draft.startingWeightKg && draft.age && draft.heightCm && draft.biologicalSex ? <InfoCard style={styles.baseCard}><Text style={styles.baseEyebrow}>NĂNG LƯỢNG KHI NGHỈ</Text><Text style={styles.baseValue}>{Math.round(estimateRestingCalories({ weightKg: draft.startingWeightKg, heightCm: draft.heightCm, age: draft.age, biologicalSex: draft.biologicalSex }))} kcal nghỉ/ngày</Text><Text style={sharedStyles.body}>Sinh hoạt bình thường: khoảng {Math.round(estimateRestingCalories({ weightKg: draft.startingWeightKg, heightCm: draft.heightCm, age: draft.age, biologicalSex: draft.biologicalSex }) * 1.2 / 10) * 10} kcal/ngày, chưa tính tập luyện.</Text></InfoCard> : null}
       <Text style={styles.medical}>Nếu dưới 18 tuổi, đang mang thai/cho con bú, có bệnh thận, tiểu đường, bệnh nền, chế độ ăn điều trị hoặc tiền sử rối loạn ăn uống: không dùng mục tiêu tự động này; hãy trao đổi với bác sĩ/chuyên gia dinh dưỡng.</Text>
     </View> : null}
 
     {step === 3 ? <View style={styles.options}>
-      <Text style={sharedStyles.subtitle}>Tick hoạt động thường làm, sau đó nhập tổng số giờ mỗi tuần. Calories/giờ là ước tính ròng và có thể sửa theo đồng hồ hoặc dữ liệu của bạn.</Text>
+      <Text style={sharedStyles.subtitle}>Chọn các hoạt động bạn thường làm và số giờ mỗi tuần. Số kcal/giờ có thể sửa theo đồng hồ của bạn.</Text>
       <View style={sharedStyles.row}>{activityPresets.map((preset) => <Pill key={preset.id} label={preset.name} selected={draft.plannedActivities.some((activity) => activity.id === preset.id)} onPress={() => toggleActivityPreset(preset)}/>)}</View>
       {draft.plannedActivities.map((activity) => <InfoCard key={activity.id}><View style={styles.activityHeader}><Text style={sharedStyles.sectionTitle}>{activity.name}</Text><Pressable accessibilityRole="button" onPress={() => updateDraft({ plannedActivities: draft.plannedActivities.filter((item) => item.id !== activity.id) })}><Text style={styles.removeActivity}>Xóa</Text></Pressable></View><View style={styles.activityInputs}><View style={styles.activityInputGroup}><Text style={styles.inputLabel}>GIỜ/TUẦN</Text><TextInput accessibilityLabel={`Số giờ ${activity.name} mỗi tuần`} keyboardType="decimal-pad" value={String(activity.hoursPerWeek)} onChangeText={(value) => updateActivity(activity.id, { hoursPerWeek: Math.min(100, parseDecimalInput(value) ?? 0) })} style={styles.input}/></View><View style={styles.activityInputGroup}><Text style={styles.inputLabel}>KCAL RÒNG/GIỜ</Text><TextInput accessibilityLabel={`Calories mỗi giờ ${activity.name}`} keyboardType="number-pad" value={String(activity.caloriesPerHour)} onChangeText={(value) => updateActivity(activity.id, { caloriesPerHour: Math.min(3000, parseDecimalInput(value) ?? 0) })} style={styles.input}/></View></View><Text style={styles.activityTotal}>≈ {Math.round(activity.hoursPerWeek * activity.caloriesPerHour / 7)} kcal/ngày tính trung bình tuần</Text></InfoCard>)}
       <InfoCard><Text style={sharedStyles.sectionTitle}>Hoạt động không có trong danh sách</Text><TextInput accessibilityLabel="Tên hoạt động tự nhập" value={customActivityName} onChangeText={setCustomActivityName} placeholder="Ví dụ: leo núi" placeholderTextColor={colors.disabled} style={styles.input}/><View style={styles.activityInputs}><TextInput accessibilityLabel="Số giờ hoạt động tự nhập mỗi tuần" keyboardType="decimal-pad" value={customActivityHours} onChangeText={setCustomActivityHours} placeholder="Giờ/tuần" placeholderTextColor={colors.disabled} style={[styles.input, styles.activityInputGroup]}/><TextInput accessibilityLabel="Calories hoạt động tự nhập mỗi giờ" keyboardType="number-pad" value={customActivityCalories} onChangeText={setCustomActivityCalories} placeholder="kcal ròng/giờ" placeholderTextColor={colors.disabled} style={[styles.input, styles.activityInputGroup]}/></View><PrimaryButton label="Thêm hoạt động" disabled={!customActivityName.trim() || !((parseDecimalInput(customActivityHours) ?? 0) > 0) || !((parseDecimalInput(customActivityCalories) ?? 0) > 0)} onPress={addCustomActivity}/></InfoCard>
-      {recommendation ? <InfoCard style={styles.activitySummary}><Text style={styles.baseEyebrow}>CÔNG ĐOẠN 2</Text><Text style={styles.baseValue}>+{recommendation.activityCaloriesPerDay} kcal hoạt động/ngày</Text><Text style={sharedStyles.body}>Maintenance mới: {recommendation.baseDailyCalories} nền + {recommendation.activityCaloriesPerDay} hoạt động = {recommendation.maintenanceCalories} kcal/ngày.</Text></InfoCard> : null}
+      {recommendation ? <InfoCard style={styles.activitySummary}><Text style={styles.baseEyebrow}>HOẠT ĐỘNG</Text><Text style={styles.baseValue}>+{recommendation.activityCaloriesPerDay} kcal hoạt động/ngày</Text><Text style={sharedStyles.body}>Tổng nhu cầu để giữ cân: khoảng {recommendation.maintenanceCalories} kcal/ngày.</Text></InfoCard> : null}
     </View> : null}
 
     {step === 4 ? <View style={styles.options}>
@@ -222,9 +222,7 @@ export default function OnboardingScreen() {
     </View> : null}
 
     {step === 5 ? <View style={styles.options}>
-      <Text style={sharedStyles.subtitle}>Chỉ tick đúng thiết bị bạn thực sự có. Generator sẽ không đưa bài cần máy chưa chọn.</Text>
-      <Image source={require('../../assets/images/training/equipment-guide.jpg')} resizeMode="cover" style={styles.equipmentGuide}/>
-      <Text style={styles.imageCaption}>Ảnh minh họa để nhận diện nhóm thiết bị phổ biến; hãy tick theo máy thực tế tại phòng tập.</Text>
+      <Text style={sharedStyles.subtitle}>Chọn thiết bị bạn có. App chỉ xếp bài dùng những thiết bị này.</Text>
       {equipmentGroups.map((group) => <InfoCard key={group.title}><Text style={sharedStyles.sectionTitle}>{group.title}</Text><View style={sharedStyles.row}>{group.items.map((item) => <Pill key={item.id} label={item.label} selected={draft.equipmentIds.includes(item.id)} onPress={() => toggleEquipment(item.id)} />)}</View></InfoCard>)}
       {draft.goal === 'fat_loss' ? <><Text style={sharedStyles.sectionTitle}>Bạn muốn ghép cardio nào?</Text>{cardioChoices.map((item) => <ChoiceCard key={item.value} {...item} selected={draft.cardioPreference === item.value} onPress={() => updateDraft({ cardioPreference: item.value })} />)}</> : null}
     </View> : null}
@@ -242,7 +240,7 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  equipmentGuide: { width: '100%', height: 180, borderRadius: 18, backgroundColor: colors.primarySoft }, imageCaption: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  
   baseCard: { backgroundColor: colors.primarySoft }, baseEyebrow: { color: colors.primaryStrong, fontSize: 11, fontWeight: '900', letterSpacing: 1 }, baseValue: { color: colors.primaryStrong, fontSize: 22, fontWeight: '900' }, activityHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }, removeActivity: { color: '#A13F36', fontWeight: '800' }, activityInputs: { flexDirection: 'row', gap: spacing.md }, activityInputGroup: { flex: 1, minWidth: 0 }, inputLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '800' }, activityTotal: { color: colors.primaryStrong, fontSize: 12, fontWeight: '800' }, activitySummary: { backgroundColor: '#FFF8EE' },
   brandRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { color: colors.text, fontWeight: '900', letterSpacing: 1.2 }, stepLabel: { color: colors.textMuted, fontWeight: '700' },
